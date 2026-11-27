@@ -1,0 +1,1813 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BA Mastery Academy — Finance to BA & M&A</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & ReactDOM 18 (Production UMD) -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+  <!-- Babel Standalone for in-browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <div id="root">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:sans-serif;padding:24px;text-align:center;">
+      <div>
+        <div style="width:48px;height:48px;border-radius:12px;background:#4f46e5;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;margin-bottom:12px;">BA</div>
+        <div style="font-weight:700;font-size:18px;">Loading BA Mastery Academy...</div>
+        <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Finance → Full-Stack BA & M&A Edition</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // =========================================================================
+    // 0. LIGHTWEIGHT SELF-CONTAINED SVG ICON SYSTEM (Zero External Dependency)
+    // =========================================================================
+    const SvgIcon = ({ name, className = "w-5 h-5" }) => {
+      const icons = {
+        compass: <><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></>,
+        users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,
+        fileText: <><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></>,
+        layers: <><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></>,
+        table: <><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></>,
+        database: <><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></>,
+        barChart: <><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></>,
+        code: <><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></>,
+        briefcase: <><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></>,
+        building: <><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></>,
+        checkCircle: <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>,
+        check: <polyline points="20 6 9 17 4 12"/>,
+        alert: <><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,
+        award: <><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></>,
+        trophy: <><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></>,
+        play: <polygon points="5 3 19 12 5 21 5 3"/>,
+        chevronRight: <polyline points="9 18 15 12 9 6"/>,
+        arrowRight: <><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,
+        reset: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></>,
+        sparkles: <><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></>,
+        menu: <><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></>,
+        x: <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,
+        terminal: <><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></>,
+        message: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>,
+        bulb: <><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></>,
+        clock: <><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,
+        cpu: <><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></>,
+        heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>,
+        wrench: <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>,
+        gitMerge: <><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></>,
+        sliders: <><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></>,
+        book: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>,
+        target: <><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></>
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {icons[name] || icons.compass}
+        </svg>
+      );
+    };
+
+    // =========================================================================
+    // 1. PERSONALIZED CURRICULUM, SKILLS MATRIX & FINANCE-TO-M&A BRIDGE
+    // =========================================================================
+    const SKILLS_CATALOG = {
+      technical: [
+        { name: 'Excel for BAs & M&A Modeling', level: 'Your Finance Edge', desc: 'XLOOKUP, INDEX/MATCH, SUMIFS, Pivot Tables, cohort retention, EBITDA synergy bridges, and sensitivity modeling.' },
+        { name: 'SQL & Relational Databases', level: 'Essential', desc: 'Writing SELECT, WHERE, GROUP BY, HAVING, and multi-table JOINs to audit revenue, spot customer overlap, and validate data.' },
+        { name: 'Power BI (Primary) & Tableau', level: 'Core BI', desc: 'Power Query ETL, Star Schema data modeling, DAX measures (CALCULATE, YoY%), executive KPI dashboards, plus Tableau fundamentals.' },
+        { name: 'Requirements Engineering & Agile', level: 'Core BA', desc: 'BRDs, FRDs, Epics, INVEST User Stories, Gherkin Acceptance Criteria, Jira backlogs, and Requirement Traceability Matrices.' },
+        { name: 'Process Modeling (BPMN 2.0)', level: 'Core BA', desc: 'Mapping As-Is vs To-Be workflows, swimlanes, and Post-Merger Integration (PMI) target operating models.' },
+        { name: 'Systems Literacy (APIs, JSON, ERDs)', level: 'Modern Tech', desc: 'Reading REST API payloads, database Entity-Relationship Diagrams, and ERP/CRM integration specs to bridge Finance & Engineering.' }
+      ],
+      soft: [
+        { name: 'Stakeholder Management', level: 'Critical', desc: 'Aligning Deal Leads, CFOs, IT Architects, and acquired-company teams who often have competing incentives.' },
+        { name: 'Elicitation & Discovery', level: 'Critical', desc: 'Asking unbiased, open-ended questions to uncover operational risks and hidden workarounds during due diligence.' },
+        { name: 'Conflict Resolution & Scope Control', level: 'High', desc: 'Managing scope creep, mediating post-merger process disputes, and negotiating pragmatic Day-1 MVPs.' },
+        { name: 'Structured Problem Solving', level: 'Critical', desc: 'Using 5-Whys, Issue Trees, and Gap Analysis to turn ambiguous deal hypotheses into quantified action plans.' },
+        { name: 'Executive Data Storytelling', level: 'High', desc: 'Using the Pyramid Principle to present clear board-ready recommendations backed by Excel, SQL, and Power BI.' },
+        { name: 'Commercial & M&A Acumen', level: 'Your Edge', desc: 'Connecting technical changes directly to valuation drivers: Revenue Synergies, Cost Savings, Working Capital, and Churn.' }
+      ],
+      tools: [
+        { category: 'BI & Spreadsheets', items: ['Microsoft Excel (Advanced)', 'Power BI (DAX & Power Query)', 'Tableau (Overview)', 'PowerPoint / Think-Cell'] },
+        { category: 'Data & Tech Stack', items: ['SQL (PostgreSQL / T-SQL)', 'REST APIs & JSON', 'ERD / Data Modeling', 'ERP/CRM (SAP, Salesforce)'] },
+        { category: 'BA & Agile Suite', items: ['Jira & Confluence', 'Lucidchart / Visio (BPMN)', 'Miro / Figma (Wireframes)', 'UAT Test Trackers'] },
+        { category: 'Finance -> M&A Path', items: ['Junior/Hybrid BA (Year 1)', 'Senior BA / Data BA', 'M&A Integration (PMI) BA', 'Corp Dev / Deal Advisory'] }
+      ]
+    };
+
+    const MODULES = [
+      {
+        id: 1,
+        title: 'BA Foundations, SDLC & Your Finance-to-M&A Edge',
+        shortTitle: 'BA Foundations',
+        duration: '15 mins',
+        difficulty: 'Beginner',
+        track: 'Core BA',
+        icon: 'compass',
+        summary: 'Start from 0: learn what a Business Analyst does, Agile vs Waterfall SDLC, and why your Finance background gives you a massive head start toward M&A analysis.',
+        skillsCovered: ['BABOK Core Model', 'BA vs PO vs PM', 'Agile vs Waterfall', 'Finance-to-M&A Bridge'],
+        lessons: [
+          { title: 'From Finance to Business Analyst to M&A Support', content: 'A Business Analyst bridges business strategy and operational/tech execution. Coming from Finance, you already understand P&Ls, margins, and ROI. Adding BA skills (requirements, SQL, Power BI, process mapping, systems integration) turns you into a "Full-Stack BA"—the exact profile M&A Deal Advisory and Corporate Development teams hire for Commercial Due Diligence and Post-Merger Integration (PMI).', keyTakeaway: 'Finance tells leadership WHAT the numbers say; a BA discovers WHY it happens and HOW to fix or integrate the business.' },
+          { title: 'The 6 Core Concepts of Business Analysis (BACCM)', content: 'Every BA project—whether launching an app or merging two companies—revolves around 6 pillars: Change, Need, Solution, Stakeholder, Value, and Context. Never jump straight to a solution before validating the Need and Value.', keyTakeaway: 'Fall in love with the business problem, not the first suggested feature or tool.' },
+          { title: 'BA vs. Product Owner (PO) vs. Project Manager (PM)', content: 'The Project Manager owns timeline, budget, and risks ("When & How much?"). The Product Owner owns product vision and final backlog priority ("What maximizes ROI?"). The Business Analyst elicits, analyzes data, models processes, and defines detailed requirements ("How should it work and why?").', keyTakeaway: 'PM = Schedule & Budget | PO = Vision & Priority | BA = Problem Analysis, Data & Requirements.' }
+        ],
+        quiz: [
+          { q: 'An Operations VP asks you: "Build an AI Chatbot by next month to cut support costs." What should a BA do FIRST?', options: ['Open Jira and tell developers to start coding the chatbot.', 'Analyze ticket data and ask why support costs rose to confirm the root problem.', 'Reject the request because it is not in this quarter’s budget.', 'Send a vendor quote for an AI tool.'], answer: 1, explanation: 'Always validate the root problem with data and discovery before committing engineering or budget to a specific solution.' },
+          { q: 'In an M&A acquisition, how does a Full-Stack Business Analyst add the most value alongside Finance?', options: ['By only formatting PowerPoint slides.', 'By auditing target-company data (SQL/Power BI), mapping operational processes, and defining system integration requirements.', 'By replacing the legal counsel during contract drafting.', 'By writing production backend code for the mobile app.'], answer: 1, explanation: 'BAs bridge deal valuation models and operational reality—verifying data quality, synergy feasibility, and ERP/CRM integration.' },
+          { q: 'Which role is primarily accountable for tracking project deadlines, budget burn, and resource scheduling?', options: ['Business Analyst', 'Project Manager', 'Data Engineer', 'QA Tester'], answer: 1, explanation: 'The Project Manager owns Schedule, Budget, and Resource tracking.' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Stakeholder Management & Elicitation Mastery',
+        shortTitle: 'Stakeholders & Discovery',
+        duration: '15 mins',
+        difficulty: 'Beginner',
+        track: 'Soft Skills',
+        icon: 'users',
+        summary: 'Master the Power-Interest Matrix and run unbiased discovery interviews—essential when working with skeptical executives or acquired-company teams.',
+        skillsCovered: ['Power-Interest Grid', 'Interviews & Workshops', 'Job Shadowing', 'Handling Resistance'],
+        lessons: [
+          { title: 'The Power-Interest Matrix', content: 'Plot every stakeholder by Power (decision authority) and Interest (daily impact): Manage Closely (High/High — Deal Sponsor, VP Ops), Keep Satisfied (High Power/Low Interest — CFO, Legal), Keep Informed (Low Power/High Interest — Analysts, Support Staff), and Monitor (Low/Low).', keyTakeaway: 'In M&A and corporate projects, neglecting a High-Power/Low-Interest executive (like Legal or CFO) causes late-stage blockers.' },
+          { title: 'Choosing the Right Elicitation Method', content: 'Use 1-on-1 Interviews for sensitive topics (like M&A diligence), Workshops (JAD) to align conflicting departments, Document Analysis to review financial/system logs, and Job Shadowing to uncover unspoken daily workarounds.', keyTakeaway: 'People tell you what they THINK they do in interviews; Job Shadowing shows you what they ACTUALLY do.' },
+          { title: 'Asking Neutral, High-Signal Questions', content: 'Avoid leading questions ("Don’t you think we should merge the ERPs?"). Use funnel questioning: "Walk me through your month-end close step by step. Where do manual handoffs or delays happen?"', keyTakeaway: 'Great elicitation feels like a collaborative investigation, never an interrogation.' }
+        ],
+        quiz: [
+          { q: 'The General Counsel (Legal) can halt an acquisition integration for data privacy non-compliance, but does not care about dashboard colors. Where do they sit on the Power-Interest Grid?', options: ['High Power, High Interest (Manage Closely)', 'High Power, Low Interest (Keep Satisfied)', 'Low Power, High Interest (Keep Informed)', 'Low Power, Low Interest (Monitor)'], answer: 1, explanation: 'Keep them satisfied with concise compliance checkpoints without overwhelming them with daily sprint details.' },
+          { q: 'Target-company finance clerks say billing is "mostly automated," yet invoices are delayed 9 days. What is the best elicitation technique?', options: ['Send a 3-question yes/no poll', 'Job Shadowing / Observation while they process real invoices', 'Ask the marketing director', 'Read the company’s public press release'], answer: 1, explanation: 'Observation exposes hidden spreadsheet workarounds and broken system handoffs that users normalize.' },
+          { q: 'Which question is the best example of unbiased elicitation?', options: ['Wouldn’t Power BI be much better than your current Excel reports?', 'Walk me through how you currently consolidate regional sales data and where errors typically occur.', 'Do you agree we should cut 3 steps from this workflow?', 'Can we finish this requirement by tomorrow?'], answer: 1, explanation: 'It is neutral, open-ended, and focused on factual workflow mechanics.' }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Requirements Engineering, BRDs & Agile User Stories',
+        shortTitle: 'Requirements & Stories',
+        duration: '15 mins',
+        difficulty: 'Intermediate',
+        track: 'Core BA',
+        icon: 'fileText',
+        summary: 'Master Functional vs Non-Functional Requirements, Business Requirement Documents (BRDs), INVEST User Stories, and testable Gherkin Acceptance Criteria.',
+        skillsCovered: ['BRD vs User Stories', 'FR vs NFR', 'INVEST Criteria', 'Gherkin (Given/When/Then)'],
+        lessons: [
+          { title: 'Functional (FR) vs. Non-Functional Requirements (NFR)', content: 'Functional Requirements define WHAT a system does ("System calculates consolidated EBITDA in USD and EUR"). Non-Functional Requirements define HOW WELL it performs—security, audit trails, latency, uptime, and compliance ("All financial exports must be SOX-compliant with immutable user audit logs").', keyTakeaway: 'In Finance & M&A systems, missing NFRs (auditability, encryption, data accuracy) are deal-breakers.' },
+          { title: 'BRD (Waterfall/Enterprise) vs. User Stories (Agile)', content: 'Large corporate/M&A integrations often start with a high-level Business Requirements Document (BRD) for executive sign-off, which is then broken into Agile User Stories for dev sprints: "As a [role], I want to [capability], so that [business value]." Always check INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable).', keyTakeaway: 'Know both worlds: BRDs win executive sign-off; User Stories drive engineering execution.' },
+          { title: 'Gherkin Acceptance Criteria & Edge Cases', content: 'Eliminate ambiguity using GIVEN [precondition], WHEN [action], THEN [observable result]. Senior BAs always write at least one negative/edge-case scenario (e.g., missing FX rate, duplicate invoice ID, unauthorized role).', keyTakeaway: 'If QA cannot write a clear Pass/Fail test from your Acceptance Criteria, rewrite it.' }
+        ],
+        quiz: [
+          { q: 'Which requirement is a Non-Functional Requirement (NFR)?', options: ['The user can upload a CSV trial balance.', 'The system flags duplicate vendor bank accounts.', 'The reporting dashboard must render 1 million rows in under 3 seconds with AES-256 encryption.', 'Analysts can export synergy trackers to Excel.'], answer: 2, explanation: 'Performance speed (<3s) and security encryption (AES-256) are quality attributes (NFRs).' },
+          { q: 'Why does this User Story fail INVEST: "As a developer, I want to index the SQL table so the DB is indexed"?', options: ['It is missing a stakeholder signature.', 'It describes an internal technical task rather than a clear end-user or business value.', 'It is too detailed.', 'It is valid and does not fail INVEST.'], answer: 1, explanation: 'Stories must articulate user/business value ("Valuable" in INVEST). Database indexing is a technical sub-task.' },
+          { q: 'In Gherkin syntax, what does the "GIVEN" clause specify?', options: ['The initial system state or precondition before the action occurs.', 'The final output shown to the user.', 'The sprint deadline.', 'The budget allocated to the feature.'], answer: 0, explanation: 'GIVEN = Precondition, WHEN = Trigger/Action, THEN = Expected Result.' }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Process Modeling (BPMN 2.0) & Post-Merger Integration',
+        shortTitle: 'Process & BPMN',
+        duration: '15 mins',
+        difficulty: 'Intermediate',
+        track: 'Core BA',
+        icon: 'layers',
+        summary: 'Learn BPMN 2.0 swimlanes, As-Is vs To-Be mapping, 5-Whys Root Cause Analysis, and how to harmonize two companies’ workflows after an acquisition.',
+        skillsCovered: ['BPMN 2.0 Notation', 'As-Is vs To-Be', '5-Whys RCA', 'Gap Analysis'],
+        lessons: [
+          { title: 'As-Is vs. To-Be & Gap Analysis', content: 'When Company A acquires Company B, both have different order-to-cash and billing processes. Mapping both "As-Is" states exposes duplicate roles, manual spreadsheet handoffs, and bottlenecks. Designing one unified "To-Be" process and running a Gap Analysis defines the exact integration roadmap.', keyTakeaway: 'Never automate or merge two broken processes—streamline the workflow first.' },
+          { title: 'BPMN 2.0 Core Building Blocks', content: 'BPMN 2.0 is the global standard for process maps. Master 4 elements: Circles (Start/End Events), Rounded Rectangles (Tasks), Diamonds (Gateways: Exclusive XOR = Either/Or, Parallel AND = Both paths), and Swimlanes (Department or System ownership).', keyTakeaway: 'Every time an arrow crosses a Swimlane border, you create a handoff risk—minimize unnecessary crossings.' },
+          { title: 'Root Cause Analysis with 5-Whys', content: 'When a KPI drops (e.g., Days Sales Outstanding spikes from 30 to 52 days), asking "Why?" 5 times prevents Band-Aid fixes and reveals systemic root causes like unlinked CRM-to-ERP billing triggers.', keyTakeaway: 'Fixing symptoms wastes budget; fixing root causes unlocks permanent margin expansion.' }
+        ],
+        quiz: [
+          { q: 'In BPMN 2.0, what does a Diamond with an "X" inside represent?', options: ['A cancelled process step.', 'An Exclusive (XOR) Gateway where flow takes exactly one branch based on a rule.', 'A Parallel Gateway where two teams work simultaneously.', 'A manual approval document.'], answer: 1, explanation: 'An XOR Gateway splits the process based on a condition (e.g., Deal Discount > 15%? Yes -> CFO Approval, No -> Auto-Approve).' },
+          { q: 'What is the main benefit of Swimlanes in an M&A integration process map?', options: ['They calculate depreciation expense.', 'They clearly show who owns each step and highlight slow handoffs between departments/systems.', 'They replace SQL queries.', 'They are only used for marketing slides.'], answer: 1, explanation: 'Swimlanes expose role duplication and cross-department friction immediately.' },
+          { q: 'What does a Gap Analysis compare?', options: ['Current state (As-Is) vs. Desired future state (To-Be) to identify required changes.', 'Stock price today vs. 10 years ago.', 'Agile vs. Waterfall textbooks.', 'Two different BI software licenses.'], answer: 0, explanation: 'Gap Analysis bridges where you are today with where you need to be on Day-1 / Target State.' }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Excel Mastery for BAs & M&A Synergy Modeling',
+        shortTitle: 'Excel & M&A Modeling',
+        duration: '20 mins',
+        difficulty: 'Intermediate',
+        track: 'Tech Skill',
+        icon: 'table',
+        summary: 'Weaponize your Finance background: master the top BA Excel formulas (XLOOKUP, SUMIFS, Pivots) and build an M&A Revenue & Cost Synergy sensitivity model.',
+        skillsCovered: ['XLOOKUP & SUMIFS', 'Pivot Table Logic', 'Data Cleaning', 'M&A Synergy & EBITDA'],
+        lessons: [
+          { title: 'The Big 4 Excel Skills Every BA Uses Daily', content: 'Forget memorizing 200 formulas. 90% of BA & M&A diligence work relies on: 1) XLOOKUP (mapping customer IDs or chart-of-accounts across merged tables cleanly), 2) SUMIFS / COUNTIFS (multi-criteria KPI rollups by region & segment), 3) Pivot Tables (instant slicing of 100K+ transaction rows), and 4) IFERROR + Data Validation (preventing broken board decks).', keyTakeaway: 'Use XLOOKUP over VLOOKUP—it never breaks when columns are inserted and handles missing matches gracefully.' },
+          { title: 'Data Cleaning & Audit Hygiene', content: 'Raw target-company exports in M&A are notoriously messy: trailing spaces, mixed date formats, duplicate customer IDs, and hardcoded plugs. Always keep a Raw Data tab untouched, use TRIM/CLEAN/UNIQUE in a Staging tab, and color-code inputs (Blue) vs formulas (Black) vs cross-sheet links (Green).', keyTakeaway: 'Never overwrite raw source data. Auditability is sacred in both BA and M&A.' },
+          { title: 'Connecting BA Analysis to M&A Synergies', content: 'In M&A, buyers pay a premium expecting Synergies: Cost Synergies (consolidating overlapping SaaS licenses, duplicate ERPs, redundant workflows) and Revenue Synergies (cross-selling Company A’s products to Company B’s customer base). BAs validate whether those synergies are operationally achievable—and factor in one-time Integration Costs.', keyTakeaway: 'Net Deal Value Impact = (Run-Rate Cost Synergies + Gross Margin on Revenue Synergies) × Valuation Multiple − Integration Costs.' }
+        ],
+        quiz: [
+          { q: 'You need to calculate total 2026 Revenue ONLY for "Enterprise" customers in the "EMEA" region from a 50,000-row table. Which Excel function is cleanest?', options: ['VLOOKUP', 'SUMIFS', 'CONCAT', 'AVERAGE'], answer: 1, explanation: 'SUMIFS sums values matching multiple simultaneous criteria (Segment = Enterprise AND Region = EMEA).' },
+          { q: 'Why do modern BAs and M&A analysts prefer XLOOKUP over VLOOKUP?', options: ['XLOOKUP can look left or right, doesn’t break when columns shift, and has built-in [if_not_found] error handling.', 'XLOOKUP automatically connects to SQL servers.', 'VLOOKUP does not work on numbers.', 'XLOOKUP creates Power BI charts automatically.'], answer: 0, explanation: 'XLOOKUP eliminates brittle column-index numbers and replaces nested IFERROR(VLOOKUP(...)) formulas.' },
+          { q: 'Which of the following is a Cost Synergy in an M&A deal?', options: ['Selling ApexCorp’s analytics add-on to NovaRetail’s existing clients.', 'Consolidating two overlapping CRM & cloud hosting contracts to save $1.2M/year.', 'Hiring 20 new sales reps in a new country.', 'Paying investment banking advisory fees.'], answer: 1, explanation: 'Eliminating duplicate software licenses or overlapping overhead is a classic Cost Synergy.' }
+        ]
+      },
+      {
+        id: 6,
+        title: 'SQL & Multi-Table Data Auditing (JOINs & Aggregations)',
+        shortTitle: 'SQL & Data Auditing',
+        duration: '20 mins',
+        difficulty: 'Intermediate',
+        track: 'Tech Skill',
+        icon: 'database',
+        summary: 'Go beyond basic SELECT: master WHERE, GROUP BY, HAVING, and multi-table INNER/LEFT JOINs to reconcile merged company databases in a live SQL workbench.',
+        skillsCovered: ['SELECT / WHERE', 'GROUP BY & HAVING', 'INNER vs LEFT JOIN', 'M&A Customer Overlap'],
+        lessons: [
+          { title: 'SQL Execution Order: How Databases Actually Think', content: 'Even though you write SELECT first, SQL executes in this order: 1) FROM / JOIN (pick and combine tables), 2) WHERE (filter raw rows), 3) GROUP BY (bucket rows), 4) HAVING (filter grouped buckets), 5) SELECT (pick columns/math), 6) ORDER BY (sort). Knowing this prevents 90% of SQL bugs.', keyTakeaway: 'Filter raw rows with WHERE; filter aggregated totals (like SUM(revenue) > 50000) with HAVING.' },
+          { title: 'Mastering JOINs for M&A & BA Work', content: 'Real business data never lives in one table. An INNER JOIN returns only matching records present in BOTH tables (e.g., finding customers who buy from BOTH ApexCorp and NovaRetail—critical for M&A concentration risk!). A LEFT JOIN keeps all rows from the left table and shows NULL where no match exists on the right (perfect for finding cross-sell whitespace!).', keyTakeaway: 'INNER JOIN = Overlap/Intersection | LEFT JOIN = Everything in A + Whitespace gaps (WHERE B.id IS NULL).' },
+          { title: 'Data Validation & Sanity Checks', content: 'Before trusting any number for a board deck, run 3 SQL sanity checks: COUNT(*) vs COUNT(DISTINCT order_id) to catch duplicate rows, check for NULLs in revenue/date columns, and reconcile your SQL SUM(revenue) against the Finance P&L.', keyTakeaway: 'A duplicate JOIN can silently double your revenue total. Always verify row counts before and after a JOIN.' }
+        ],
+        quiz: [
+          { q: 'In an M&A due diligence audit, you want a list of ALL ApexCorp customers, PLUS any NovaRetail orders they placed (keeping ApexCorp customers even if they never bought from NovaRetail). Which JOIN do you use?', options: ['INNER JOIN', 'LEFT JOIN (with ApexCorp on the left)', 'CROSS JOIN', 'UNION'], answer: 1, explanation: 'LEFT JOIN preserves all ApexCorp customers and shows NULL for non-matching NovaRetail records—revealing cross-sell targets!' },
+          { q: 'You want to find only regions where total aggregated revenue exceeds $100,000. Which clause filters on SUM(revenue) > 100000?', options: ['WHERE', 'HAVING', 'ORDER BY', 'DISTINCT'], answer: 1, explanation: 'HAVING filters groups AFTER GROUP BY aggregation, whereas WHERE filters individual rows beforehand.' },
+          { q: 'After joining `customers` to `orders`, your total customer count suddenly tripled. What likely happened?', options: ['Your company tripled in size overnight.', 'A one-to-many JOIN duplicated customer rows (1 customer had 3 orders).', 'SQL deleted the primary key.', 'The WHERE clause was misspelled.'], answer: 1, explanation: 'One-to-many JOINs multiply rows. Always use COUNT(DISTINCT customer_id) when counting unique entities.' }
+        ]
+      },
+      {
+        id: 7,
+        title: 'Power BI Deep Dive & Tableau Overview',
+        shortTitle: 'Power BI & Tableau',
+        duration: '20 mins',
+        difficulty: 'Intermediate',
+        track: 'Tech Skill',
+        icon: 'barChart',
+        summary: 'Master Power BI’s 3-layer workflow (Power Query, Star Schema, DAX), learn how Tableau compares side-by-side, and build an interactive Executive KPI Dashboard.',
+        skillsCovered: ['Power Query ETL', 'Star Schema Modeling', 'DAX Essentials', 'Tableau Overview'],
+        lessons: [
+          { title: 'The Power BI 3-Layer Architecture', content: 'Power BI is the #1 BI tool in Finance and Enterprise M&A because it plugs natively into Excel and Microsoft 365. Every Power BI report has 3 layers: 1) Power Query (Extract & Clean messy CSV/SQL data automatically), 2) Data Model (Connect Fact tables like Sales to Dimension tables like Date/Region in a Star Schema), and 3) DAX + Visuals (Dynamic measures like Gross Margin % and YoY Growth).', keyTakeaway: 'Always build a Star Schema (Fact table in the center, Dimension tables around it)—avoid giant flat spreadsheets in Power BI.' },
+          { title: 'Essential DAX Formulas Every BA Must Know', content: 'DAX looks like Excel formulas on steroids. Learn 4 workhorses: SUM() for totals, DIVIDE(Numerator, Denominator, 0) for safe margins without divide-by-zero errors, CALCULATE([Total Rev], Region="EMEA") to override filters dynamically, and SAMEPERIODLASTYEAR(DimDate[Date]) for instant YoY% variance.', keyTakeaway: 'Write Measures (dynamic on-the-fly math) instead of Calculated Columns whenever possible to keep dashboards fast.' },
+          { title: 'Tableau Overview: How It Compares to Power BI', content: 'You will also encounter Tableau in tech and consulting firms. Where Power BI excels at Finance/Excel integration, DAX, and low licensing cost, Tableau shines at drag-and-drop visual exploration ("Shelves" for Rows/Columns), custom storytelling aesthetics, and handling massive cloud datasets (Snowflake/BigQuery). Concepts translate 1-to-1: Power BI Measures = Tableau Calculated Fields; Power BI Star Schema = Tableau Relationships.', keyTakeaway: 'Master Power BI deeply, and you can pick up Tableau in a weekend because the underlying BI principles are identical.' }
+        ],
+        quiz: [
+          { q: 'In Power BI, what is the recommended data modeling structure that separates transaction metrics (Fact) from descriptive attributes like Date and Customer (Dimensions)?', options: ['Spaghetti Schema', 'Star Schema', 'Single Flat CSV', 'Pivot Schema'], answer: 1, explanation: 'Star Schema optimizes DAX performance, prevents ambiguous filter paths, and scales cleanly.' },
+          { q: 'Which DAX function allows you to evaluate a metric under a modified filter context (for example, Revenue specifically for "Acquired" products)?', options: ['VLOOKUP', 'CALCULATE', 'CONCATENATE', 'FILTERBY'], answer: 1, explanation: 'CALCULATE is the most powerful function in DAX—it modifies filter context dynamically.' },
+          { q: 'How does Tableau primarily differ from Power BI in enterprise environments?', options: ['Tableau cannot connect to SQL databases.', 'Power BI integrates tightly with Microsoft/Excel & DAX; Tableau is renowned for flexible visual exploration, custom aesthetics, and cloud warehouse integration.', 'Tableau only works on mobile phones.', 'Power BI cannot build bar charts.'], answer: 1, explanation: 'Both are top-tier BI platforms with shared analytical principles, differing mainly in ecosystem (Microsoft vs Salesforce/Tableau) and authoring style.' }
+        ]
+      },
+      {
+        id: 8,
+        title: 'Tech Literacy (APIs, ERDs), Prioritization & UAT Sign-Off',
+        shortTitle: 'APIs, Scope & UAT',
+        duration: '20 mins',
+        difficulty: 'Advanced',
+        track: 'Tech + Delivery',
+        icon: 'code',
+        summary: 'Speak fluently with engineers (REST APIs, JSON payloads, ERDs), prioritize with MoSCoW, defend against scope creep, and lead Day-1 UAT Go/No-Go sign-off.',
+        skillsCovered: ['REST APIs & JSON', 'Database ERDs', 'MoSCoW & Scope Control', 'UAT Go/No-Go'],
+        lessons: [
+          { title: 'Tech Literacy for BAs: REST APIs & JSON Made Simple', content: 'You don’t need to code apps, but you MUST know how systems talk—especially during Post-Merger Integration! A REST API is a waiter carrying requests between two systems (e.g., Salesforce CRM -> SAP ERP) using standard verbs: GET (fetch data), POST (create new record), PUT/PATCH (update), DELETE. Data travels in human-readable JSON key-value pairs like {"deal_id": 402, "currency": "USD"}.', keyTakeaway: 'When mapping integrations, check the API JSON fields to verify that both systems actually share a matching Unique ID!' },
+          { title: 'MoSCoW Prioritization & Defending Scope Creep', content: 'Use MoSCoW (Must, Should, Could, Won’t) to lock Day-1 scope. When a stakeholder sneaks in a mid-sprint request, never say a blunt "No." Use the Trade-Off Script: "We can add Feature X—to protect our launch date, which current item should we move to Phase 2, or should we shift Go-Live by 2 weeks?"', keyTakeaway: 'Transparent trade-offs protect delivery quality while keeping executive trust intact.' },
+          { title: 'User Acceptance Testing (UAT) & Go/No-Go', content: 'QA verifies technical code; UAT verifies real business workflows (e.g., can Finance actually close the consolidated books on Day 1?). Triage defects ruthlessly: Severity 1 Blockers (wrong tax/revenue math, security leaks) trigger a NO-GO; Minor cosmetic bugs get logged for v1.1.', keyTakeaway: 'Never let a minor UI typo delay a million-dollar launch—and never let a financial accuracy bug slip into production.' }
+        ],
+        quiz: [
+          { q: 'During a post-merger CRM-to-ERP integration, you need the CRM to send a brand-new customer invoice to the ERP system. Which HTTP REST API method is typically used?', options: ['GET', 'POST', 'DELETE', 'SELECT'], answer: 1, explanation: 'POST creates a new resource on the target system, whereas GET only retrieves existing data.' },
+          { q: 'Two weeks before Day-1 M&A Go-Live, a VP asks for a brand-new custom AI forecasting module. What is the best BA action?', options: ['Ask developers to work weekends without changing the schedule.', 'Log a Change Request, size the effort, and present clear trade-off options (Phase 2 backlog vs. delaying Go-Live).', 'Ignore the request until next quarter.', 'Skip UAT testing to make time for it.'], answer: 1, explanation: 'Formal Change Control + transparent trade-offs keep Day-1 launch safe and stakeholders aligned.' },
+          { q: 'In UAT, Defect A miscalculates consolidated FX revenue by 12%. Defect B has a 3-pixel misaligned logo on the login screen. What is your Go/No-Go call?', options: ['GO — fix both next month.', 'NO-GO until Defect A (Blocker) is fixed and re-tested; defer Defect B (Minor) to post-launch.', 'Cancel the merger.', 'GO — email finance to manually adjust every invoice.'], answer: 1, explanation: 'Financial accuracy failures are critical Blockers; cosmetic UI alignment is Minor.' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. INTERACTIVE LESSON MICRO-LABS
+    // =========================================================================
+    function RoleMatcherWidget() {
+      const tasks = [
+        { id: 1, text: 'Audit target-company SQL data & write integration requirements', role: 'BA' },
+        { id: 2, text: 'Track overall integration budget, timeline & vendor milestones', role: 'PM' },
+        { id: 3, text: 'Own product vision & make final feature ROI priority calls', role: 'PO' },
+        { id: 4, text: 'Map As-Is vs To-Be order-to-cash processes across merged teams', role: 'BA' }
+      ];
+      const [answers, setAnswers] = useState({});
+      return (
+        <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-5 mt-6">
+          <div className="flex items-center gap-2 mb-2">
+            <SvgIcon name="sparkles" className="w-5 h-5 text-indigo-600" />
+            <h4 className="font-bold text-slate-900">Micro-Lab: Who Owns This Task?</h4>
+          </div>
+          <p className="text-sm text-slate-600 mb-4">Tap BA, PM, or PO for each real-world responsibility.</p>
+          <div className="space-y-2.5">
+            {tasks.map((t) => {
+              const picked = answers[t.id];
+              const ok = picked === t.role;
+              return (
+                <div key={t.id} className="bg-white p-3.5 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="text-sm font-medium text-slate-800">{t.text}</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {['BA', 'PM', 'PO'].map((r) => (
+                      <button key={r} onClick={() => setAnswers((p) => ({ ...p, [t.id]: r }))} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${picked === r ? (ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-100 text-slate-700 hover:bg-indigo-100'}`}>{r}</button>
+                    ))}
+                    {picked && <span className={`text-xs font-semibold ${ok ? 'text-emerald-600' : 'text-rose-600'}`}>{ok ? '✓' : `→ ${t.role}`}</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function PowerInterestWidget() {
+      const quadrants = [
+        { id: 'hl', title: 'High Power / Low Interest', strategy: 'Keep Satisfied', color: 'bg-amber-50 border-amber-300 text-amber-900', example: 'CFO / M&A Legal Counsel', action: 'Send crisp executive milestone & compliance updates. Avoid burying them in daily sprint noise.' },
+        { id: 'hh', title: 'High Power / High Interest', strategy: 'Manage Closely', color: 'bg-indigo-50 border-indigo-300 text-indigo-900', example: 'Deal Sponsor / VP Integration', action: 'Partner weekly on workshops, synergy sign-offs, and scope trade-offs.' },
+        { id: 'll', title: 'Low Power / Low Interest', strategy: 'Monitor', color: 'bg-slate-50 border-slate-300 text-slate-800', example: 'Unaffected Regional Branches', action: 'Share standard company-wide townhall updates with minimal overhead.' },
+        { id: 'lh', title: 'Low Power / High Interest', strategy: 'Keep Informed', color: 'bg-emerald-50 border-emerald-300 text-emerald-900', example: 'Finance Analysts & Ops Staff', action: 'Include them in job shadowing and UAT—they know the hidden edge cases!' }
+      ];
+      const [selected, setSelected] = useState(quadrants[1]);
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 mt-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <SvgIcon name="users" className="w-5 h-5 text-indigo-600" />
+            <h4 className="font-bold text-slate-900">Micro-Lab: Power-Interest Matrix Playbook</h4>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
+            {quadrants.map((q) => (
+              <button key={q.id} onClick={() => setSelected(q)} className={`p-4 rounded-xl border-2 text-left transition ${q.color} ${selected.id === q.id ? 'ring-2 ring-indigo-600 shadow-md' : 'opacity-80'}`}>
+                <div className="text-xs font-bold uppercase opacity-75">{q.title}</div>
+                <div className="text-base font-extrabold mt-1">{q.strategy}</div>
+              </button>
+            ))}
+          </div>
+          <div className="bg-slate-900 text-slate-100 p-4 rounded-xl">
+            <div className="text-xs text-indigo-300 font-semibold uppercase">Playbook: {selected.strategy}</div>
+            <div className="text-sm font-bold mt-1">Example: {selected.example}</div>
+            <p className="text-sm text-slate-300 mt-1">{selected.action}</p>
+          </div>
+        </div>
+      );
+    }
+
+    function FrNfrSorterWidget() {
+      const items = [
+        { id: 1, text: 'System consolidates ApexCorp & NovaRetail trial balances in USD.', type: 'FR' },
+        { id: 2, text: 'Financial reports must maintain SOX-compliant immutable audit logs.', type: 'NFR' },
+        { id: 3, text: 'Executive Power BI dashboard must refresh within 5 minutes of ERP close.', type: 'NFR' },
+        { id: 4, text: 'Users can flag intercompany transactions for elimination.', type: 'FR' }
+      ];
+      const [picks, setPicks] = useState({});
+      return (
+        <div className="bg-indigo-50/70 border border-indigo-200 rounded-xl p-5 mt-6">
+          <div className="flex items-center gap-2 mb-2">
+            <SvgIcon name="sparkles" className="w-5 h-5 text-indigo-600" />
+            <h4 className="font-bold text-slate-900">Micro-Lab: Functional (FR) vs. Non-Functional (NFR)</h4>
+          </div>
+          <div className="space-y-2.5 mt-3">
+            {items.map((item) => {
+              const val = picks[item.id];
+              const ok = val === item.type;
+              return (
+                <div key={item.id} className="bg-white p-3.5 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="text-sm text-slate-800">{item.text}</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {['FR', 'NFR'].map((t) => (
+                      <button key={t} onClick={() => setPicks((p) => ({ ...p, [item.id]: t }))} className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${val === t ? (ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-100 text-slate-700 hover:bg-indigo-100'}`}>{t}</button>
+                    ))}
+                    {val && <span className={`text-xs font-bold ${ok ? 'text-emerald-600' : 'text-rose-600'}`}>{ok ? '✓' : `→ ${item.type}`}</span>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function FiveWhysWidget() {
+      const steps = [
+        { level: 1, q: 'Symptom: Post-merger customer churn jumped 12% in Quarter 1.', a: 'Why? Acquired NovaRetail clients are canceling after receiving duplicate invoices.' },
+        { level: 2, q: 'Why are they receiving duplicate invoices?', a: 'Because both ApexCorp’s SAP ERP and NovaRetail’s old billing tool billed the same account.' },
+        { level: 3, q: 'Why did both systems bill the same account?', a: 'Because Account IDs were migrated manually via Excel without deduplicating overlapping clients.' },
+        { level: 4, q: 'Why were Account IDs not deduplicated?', a: 'Because no SQL INNER JOIN customer-overlap audit was run before Day-1 billing.' },
+        { level: 5, q: 'Root Cause Solved!', a: 'To-Be Fix: Run automated SQL deduplication + establish a single Master Customer ID table before Day-1 invoicing.' }
+      ];
+      const [revealed, setRevealed] = useState(1);
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 mt-6 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <SvgIcon name="bulb" className="w-5 h-5 text-amber-500" />
+              <h4 className="font-bold text-slate-900">Micro-Lab: 5-Whys M&A Churn Root Cause</h4>
+            </div>
+            <button onClick={() => setRevealed(1)} className="text-xs text-slate-500 hover:text-indigo-600 flex items-center gap-1">
+              <SvgIcon name="reset" className="w-3.5 h-3.5" /> Reset
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {steps.slice(0, revealed).map((s) => (
+              <div key={s.level} className={`p-3.5 rounded-lg border ${s.level === 5 ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'}`}>
+                <div className="text-xs font-bold uppercase text-indigo-600">{s.level === 5 ? 'Systemic Root Cause' : `Why #${s.level}`}</div>
+                <div className="text-sm font-semibold text-slate-900 mt-0.5">{s.q}</div>
+                <div className="text-sm text-slate-700 mt-1">{s.a}</div>
+              </div>
+            ))}
+          </div>
+          {revealed < steps.length && (
+            <button onClick={() => setRevealed((r) => r + 1)} className="mt-3 px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg inline-flex items-center gap-1.5">
+              Dig Deeper ({revealed}/{steps.length - 1}) <SvgIcon name="arrowRight" className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    function ExcelFormulaWidget() {
+      const drills = [
+        { task: 'Look up a NovaRetail Customer’s Industry from `Dim_Customers` safely without breaking if columns shift:', formula: '=XLOOKUP(A2, Dim_Customers!A:A, Dim_Customers!D:D, "Unmapped")', why: 'XLOOKUP replaces brittle VLOOKUPs and cleanly flags unmapped accounts during M&A migration.' },
+        { task: 'Sum 2026 Revenue where Region = "EMEA" AND Segment = "Enterprise":', formula: '=SUMIFS(Sales!E:E, Sales!B:B, "EMEA", Sales!C:C, "Enterprise")', why: 'SUMIFS is the gold standard for dynamic P&L and KPI summary tables.' },
+        { task: 'Calculate Gross Margin % without displaying #DIV/0! when Revenue is 0:', formula: '=IFERROR((Revenue - COGS) / Revenue, 0)', why: 'IFERROR keeps executive models clean and prevents cascading #DIV/0! errors across linked tabs.' }
+      ];
+      const [activeIdx, setActiveIdx] = useState(0);
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 mt-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <SvgIcon name="table" className="w-5 h-5 text-emerald-600" />
+            <h4 className="font-bold text-slate-900">Micro-Lab: BA & M&A Excel Formula Cheat-Inspector</h4>
+          </div>
+          <div className="flex flex-wrap gap-2 my-3">
+            {['XLOOKUP Mapping', 'SUMIFS Rollup', 'IFERROR Margin'].map((label, idx) => (
+              <button key={label} onClick={() => setActiveIdx(idx)} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeIdx === idx ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{label}</button>
+            ))}
+          </div>
+          <div className="p-4 rounded-xl bg-slate-900 text-slate-100 space-y-2">
+            <div className="text-xs text-slate-400">{drills[activeIdx].task}</div>
+            <div className="font-mono text-xs sm:text-sm text-emerald-300 bg-slate-950 p-3 rounded-lg border border-slate-800 overflow-x-auto">{drills[activeIdx].formula}</div>
+            <div className="text-xs text-indigo-200"><strong>Why BAs use it:</strong> {drills[activeIdx].why}</div>
+          </div>
+        </div>
+      );
+    }
+
+    function SqlJoinVisualizerWidget() {
+      const [joinType, setJoinType] = useState('INNER');
+      const result = joinType === 'INNER'
+        ? [
+            { client: 'GlobalTech', apex: 'Active ($420K)', nova: 'Active ($180K)', note: 'Overlap — Concentration Risk!' },
+            { client: 'FinEdge', apex: 'Active ($310K)', nova: 'Active ($95K)', note: 'Overlap — Unify Contracts' }
+          ]
+        : [
+            { client: 'Acme Corp', apex: 'Active ($500K)', nova: 'NULL (No Match)', note: 'Cross-Sell Whitespace Target!' },
+            { client: 'GlobalTech', apex: 'Active ($420K)', nova: 'Active ($180K)', note: 'Overlap' },
+            { client: 'FinEdge', apex: 'Active ($310K)', nova: 'Active ($95K)', note: 'Overlap' }
+          ];
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 mt-6 shadow-sm">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <SvgIcon name="gitMerge" className="w-5 h-5 text-indigo-600" />
+              <h4 className="font-bold text-slate-900">Micro-Lab: INNER vs. LEFT JOIN in M&A</h4>
+            </div>
+            <div className="flex gap-1.5 bg-slate-100 p-1 rounded-lg">
+              {['INNER', 'LEFT'].map((t) => (
+                <button key={t} onClick={() => setJoinType(t)} className={`px-3 py-1 rounded-md text-xs font-bold ${joinType === t ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t} JOIN</button>
+              ))}
+            </div>
+          </div>
+          <div className="overflow-x-auto border border-slate-200 rounded-lg">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-100 text-slate-700">
+                <tr><th className="px-3 py-2">Client</th><th className="px-3 py-2">ApexCorp</th><th className="px-3 py-2">NovaRetail</th><th className="px-3 py-2">M&A Insight</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {result.map((r) => (
+                  <tr key={r.client}>
+                    <td className="px-3 py-2 font-bold text-slate-900">{r.client}</td>
+                    <td className="px-3 py-2 font-mono">{r.apex}</td>
+                    <td className={`px-3 py-2 font-mono ${r.nova.includes('NULL') ? 'text-amber-600 font-bold' : ''}`}>{r.nova}</td>
+                    <td className="px-3 py-2 text-indigo-700 font-medium">{r.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function PowerBiVsTableauWidget() {
+      const rows = [
+        { dim: 'Best For', pbi: 'Finance, Excel power users, Microsoft 365 & M&A reporting', tab: 'Visual exploration, custom storytelling, Snowflake/BigQuery teams' },
+        { dim: 'Formulas', pbi: 'DAX (CALCULATE, DIVIDE) + Power Query M', tab: 'Tableau Calculated Fields & LOD Expressions' },
+        { dim: 'Modeling', pbi: 'Built-in Star Schema (Fact & Dimension tables)', tab: 'Logical Relationships ("Noodles") & Data Blends' },
+        { dim: 'Adoption', pbi: 'Low cost ($10/user Pro); dominant in corporate Finance', tab: 'Higher enterprise cost; popular in tech & consulting' }
+      ];
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 mt-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <SvgIcon name="barChart" className="w-5 h-5 text-amber-600" />
+            <h4 className="font-bold text-slate-900">Side-by-Side: Power BI (Primary) vs. Tableau (Overview)</h4>
+          </div>
+          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="bg-slate-900 text-white">
+                <tr><th className="px-3 py-2.5">Dimension</th><th className="px-3 py-2.5 text-amber-300">Power BI (Core)</th><th className="px-3 py-2.5 text-sky-300">Tableau (Overview)</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {rows.map((r) => (
+                  <tr key={r.dim}><td className="px-3 py-2.5 font-bold text-slate-900">{r.dim}</td><td className="px-3 py-2.5 text-slate-700">{r.pbi}</td><td className="px-3 py-2.5 text-slate-700">{r.tab}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function ApiPayloadWidget() {
+      const [method, setMethod] = useState('GET');
+      const examples = {
+        GET: { endpoint: 'GET /api/v1/deals/402/synergies', desc: 'Retrieves synergy data from the ERP without changing anything.', payload: `{\n  "deal_id": 402,\n  "target": "NovaRetail",\n  "currency": "USD",\n  "annual_cost_synergy": 1450000,\n  "status": "Verified"\n}` },
+        POST: { endpoint: 'POST /api/v1/erp/invoices', desc: 'Sends a brand-new merged customer invoice from Salesforce CRM to SAP ERP.', payload: `{\n  "master_customer_id": "CUST-8841",\n  "source_system": "NovaRetail_CRM",\n  "amount": 18500.00,\n  "tax_code": "UK_VAT_20"\n}` }
+      };
+      return (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 mt-6 shadow-sm">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <SvgIcon name="code" className="w-5 h-5 text-indigo-600" />
+              <h4 className="font-bold text-slate-900">Micro-Lab: Read a Live REST API JSON Payload</h4>
+            </div>
+            <div className="flex gap-1.5 bg-slate-100 p-1 rounded-lg">
+              {['GET', 'POST'].map((m) => (
+                <button key={m} onClick={() => setMethod(m)} className={`px-3 py-1 rounded-md text-xs font-bold ${method === m ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{m}</button>
+              ))}
+            </div>
+          </div>
+          <div className="bg-slate-950 rounded-xl p-4 text-xs font-mono">
+            <div className="text-emerald-400 font-bold mb-1">{examples[method].endpoint}</div>
+            <div className="text-slate-400 font-sans mb-3">{examples[method].desc}</div>
+            <pre className="text-indigo-200 overflow-x-auto">{examples[method].payload}</pre>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 3. LIVE WORKPLACE SIMULATIONS (1 Realistic Simulation per Module)
+    // =========================================================================
+    function StakeholderInterviewSim({ mode, onComplete, isCompleted }) {
+      const scenarios = {
+        1: {
+          title: 'Day 1 on the Job: Validating an Executive Tech Request',
+          persona: 'Sarah Chen — VP of Operations (ApexCorp)',
+          context: 'Sarah wants to spend $300K on an "AI Chatbot" to cut customer support costs by 30%. Conduct a brief discovery chat to uncover the real root problem.',
+          nodes: [
+            {
+              text: 'Glad you joined from Finance! Our support costs jumped 30%. Please write requirements for an AI Chatbot ASAP so we can cut headcount cost.',
+              options: [
+                { text: 'Sure! What colors and greeting message should the AI Chatbot have?', score: 0, reply: 'Uh, blue? Actually I don’t know—just build it fast. (Trap: You jumped to solution design without checking the data!)' },
+                { text: 'Before we scope a $300K chatbot, can we look at which ticket categories are driving the 30% cost spike?', score: 50, reply: 'Smart question. Honestly, 65% of tickets are angry customers asking "Where is my order?" because our shipping tracking link broke last month.' }
+              ]
+            },
+            {
+              text: 'Yes—broken tracking links are costing us $40,000/month in live support calls!',
+              options: [
+                { text: 'Fixing the tracking API link takes 2 weeks and costs $15K—solving 65% of tickets immediately with 20x higher ROI than a chatbot. Should we prioritize that first?', score: 50, reply: 'Brilliant! Your Finance + BA lens just saved us $285K and 4 months. Let’s write the business case today.' },
+                { text: 'Okay, let’s program the AI Chatbot to apologize for the broken tracking link.', score: 10, reply: 'Apologizing doesn’t fix the broken link or stop customer churn.' }
+              ]
+            }
+          ]
+        },
+        2: {
+          title: 'M&A Discovery Roleplay: Winning Over a Skeptical Target-Company Leader',
+          persona: 'Marcus Vance — Operations Director (NovaRetail)',
+          context: 'ApexCorp just acquired NovaRetail. Marcus fears corporate IT will force clunky software onto his warehouse floor. Elicit his real operational constraints without triggering resistance.',
+          nodes: [
+            {
+              text: 'Look, I have 10 minutes. Every time a corporate buyer forces a "new ERP tool" on us, my team wastes 20 clicks per box. Our current setup works fine.',
+              options: [
+                { text: 'The acquisition is closed—the CFO mandated ERP migration, so your team has to comply.', score: 0, reply: 'Marcus crosses his arms: "Good luck getting my floor leads to cooperate." (You triggered defensive resistance!)' },
+                { text: 'I completely respect your floor speed—we don’t want to break what works. Could you walk me through a peak shift so we capture your team’s must-have constraints?', score: 50, reply: 'Marcus relaxes: "Finally someone listens! Look, our staff wear thick freezer gloves and Wi-Fi drops in Aisle 9."' }
+              ]
+            },
+            {
+              text: 'If the new ERP app freezes when Wi-Fi drops in Aisle 9, we lose 30 minutes of pallet counts per shift.',
+              options: [
+                { text: 'Huge catch. I’m logging two mandatory NFRs: Offline Mode with auto-sync, and glove-friendly barcode scanning. Can I shadow your shift lead for 1 hour tomorrow?', score: 50, reply: 'Marcus smiles: "Now you’re talking. Come by at 7 AM tomorrow and I’ll walk you through everything."' },
+                { text: 'Got it, I will tell HR to ask staff to remove their gloves in Aisle 9.', score: 0, reply: 'Marcus shakes his head: "It’s -10°C in there. Meeting over."' }
+              ]
+            }
+          ]
+        }
+      };
+
+      const sim = scenarios[mode] || scenarios[1];
+      const [step, setStep] = useState(0);
+      const [log, setLog] = useState([{ from: sim.persona, text: sim.nodes[0].text, type: 'stakeholder' }]);
+      const [score, setScore] = useState(0);
+      const [finished, setFinished] = useState(false);
+
+      useEffect(() => {
+        setStep(0);
+        setScore(0);
+        setFinished(false);
+        setLog([{ from: sim.persona, text: sim.nodes[0].text, type: 'stakeholder' }]);
+      }, [mode]);
+
+      const handleReply = (opt) => {
+        const newScore = score + opt.score;
+        setScore(newScore);
+        const updated = [
+          ...log,
+          { from: 'You (Business Analyst)', text: opt.text, type: 'user' },
+          { from: sim.persona, text: opt.reply, type: 'stakeholder' }
+        ];
+        if (step + 1 < sim.nodes.length) {
+          updated.push({ from: sim.persona, text: sim.nodes[step + 1].text, type: 'stakeholder' });
+          setStep(step + 1);
+          setLog(updated);
+        } else {
+          setLog(updated);
+          setFinished(true);
+          if (newScore >= 80 && !isCompleted) onComplete();
+        }
+      };
+
+      const reset = () => {
+        setStep(0);
+        setScore(0);
+        setFinished(false);
+        setLog([{ from: sim.persona, text: sim.nodes[0].text, type: 'stakeholder' }]);
+      };
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="px-2.5 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded-full text-xs font-bold uppercase">Live Roleplay Simulation</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">{sim.title}</h3>
+            <p className="text-sm text-slate-300 mt-1">{sim.context}</p>
+          </div>
+          <div className="p-5 bg-slate-50 space-y-3 max-h-96 overflow-y-auto">
+            {log.map((msg, i) => (
+              <div key={i} className={`flex flex-col ${msg.type === 'user' ? 'items-end' : 'items-start'}`}>
+                <span className="text-[11px] font-semibold text-slate-500 mb-1 px-1">{msg.from}</span>
+                <div className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${msg.type === 'user' ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-sm'}`}>
+                  {msg.text}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="p-5 border-t border-slate-200 bg-white">
+            {!finished ? (
+              <div className="space-y-2.5">
+                <div className="text-xs font-bold uppercase text-slate-500">Choose your response:</div>
+                {sim.nodes[step].options.map((opt, i) => (
+                  <button key={i} onClick={() => handleReply(opt)} className="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-sm font-medium text-slate-800 transition flex items-start gap-2.5">
+                    <SvgIcon name="message" className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+                    <span>{opt.text}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${score >= 80 ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'}`}>
+                <div>
+                  <div className="font-bold text-slate-900">Score: {score}/100 — {score >= 80 ? 'Masterclass BA Instincts!' : 'Try Again'}</div>
+                  <p className="text-sm text-slate-700 mt-1">{score >= 80 ? 'You built empathy, uncovered hidden constraints, and protected ROI.' : 'Replay and ask neutral, data-driven discovery questions.'}</p>
+                </div>
+                <button onClick={reset} className="px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-lg inline-flex items-center gap-1.5 shrink-0">
+                  <SvgIcon name="reset" className="w-4 h-4" /> Replay
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function UserStoryBuilderSim({ onComplete, isCompleted }) {
+      const [persona, setPersona] = useState('M&A financial controller');
+      const [action, setAction] = useState('automatically flag duplicate customer accounts across ApexCorp and NovaRetail');
+      const [benefit, setBenefit] = useState('we prevent double-billing and protect post-merger revenue');
+      const [given, setGiven] = useState('both company customer tables are loaded into the staging database');
+      const [when, setWhen] = useState('I click "Run Deduplication Audit"');
+      const [then, setThen] = useState('all matching Tax IDs are highlighted in an exception report with revenue totals');
+      const [edgeCase, setEdgeCase] = useState('');
+      const [evaluation, setEvaluation] = useState(null);
+
+      const evaluate = () => {
+        const checks = [
+          { label: 'Specific Persona (not generic "user")', pass: persona.trim().length > 4 && persona.trim().toLowerCase() !== 'user' },
+          { label: 'Clear Actionable Capability', pass: action.trim().length > 10 },
+          { label: 'Measurable Business Value', pass: benefit.trim().length > 10 },
+          { label: 'Complete Gherkin Happy Path (Given/When/Then)', pass: given.trim().length > 10 && when.trim().length > 8 && then.trim().length > 10 },
+          { label: 'Includes Edge / Error Case (e.g., missing Tax ID or NULL email)', pass: edgeCase.trim().length > 12 }
+        ];
+        const passedCount = checks.filter((c) => c.pass).length;
+        setEvaluation({ checks, passedCount, total: checks.length });
+        if (passedCount >= 4 && !isCompleted) onComplete();
+      };
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded-full text-xs font-bold uppercase">Live Jira Backlog Simulation</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">Ticket #PMI-104: Write an INVEST User Story & Gherkin AC</h3>
+            <p className="text-sm text-slate-300 mt-1">Complete the User Story and add a real-world Edge Case (e.g., missing Tax ID) to pass QA & Tech Lead review.</p>
+          </div>
+          <div className="p-5 space-y-4">
+            <div className="grid grid-cols-1 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="text-xs font-bold uppercase text-indigo-600">1. User Story</div>
+              <input value={persona} onChange={(e) => setPersona(e.target.value)} className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg" placeholder="As a..." />
+              <input value={action} onChange={(e) => setAction(e.target.value)} className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg" placeholder="I want to..." />
+              <input value={benefit} onChange={(e) => setBenefit(e.target.value)} className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg" placeholder="So that..." />
+            </div>
+            <div className="grid grid-cols-1 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="text-xs font-bold uppercase text-indigo-600">2. Acceptance Criteria (Gherkin)</div>
+              <input value={given} onChange={(e) => setGiven(e.target.value)} className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg" placeholder="GIVEN..." />
+              <input value={when} onChange={(e) => setWhen(e.target.value)} className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg" placeholder="WHEN..." />
+              <input value={then} onChange={(e) => setThen(e.target.value)} className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg" placeholder="THEN..." />
+              <div>
+                <label className="text-xs font-bold text-rose-600">EDGE CASE (Required to pass!)</label>
+                <input value={edgeCase} onChange={(e) => setEdgeCase(e.target.value)} className="w-full mt-1 px-3 py-2 text-sm bg-white border border-rose-300 rounded-lg" placeholder="e.g., WHEN a customer record has a NULL Tax ID, THEN route to manual review..." />
+              </div>
+            </div>
+            <button onClick={evaluate} className="px-5 py-2.5 bg-indigo-600 text-white font-semibold text-sm rounded-xl inline-flex items-center gap-2">
+              <SvgIcon name="checkCircle" className="w-4 h-4" /> Submit for QA Review
+            </button>
+            {evaluation && (
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
+                <div className="font-bold text-slate-900">INVEST Review: {evaluation.passedCount}/{evaluation.total} Passed</div>
+                {evaluation.checks.map((c, i) => (
+                  <div key={i} className={`text-sm flex items-center gap-2 ${c.pass ? 'text-emerald-700' : 'text-rose-600'}`}>
+                    <SvgIcon name={c.pass ? 'check' : 'alert'} className="w-4 h-4 shrink-0" /> {c.label}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function ProcessBottleneckSim({ onComplete, isCompleted }) {
+      const steps = [
+        { id: 1, lane: 'Sales Ops', name: 'Log Signed Contract', time: '5 mins', err: '1%' },
+        { id: 2, lane: 'Legal', name: 'Verify Standard Clauses', time: '2 hrs', err: '2%' },
+        { id: 3, lane: 'Merged Finance', name: 'Manual Copy-Paste Across 2 ERPs & Email Sign-off', time: '5.5 days', err: '24%' },
+        { id: 4, lane: 'Billing Engine', name: 'Generate Automated Invoice', time: '2 mins', err: '0.5%' }
+      ];
+      const [selStep, setSelStep] = useState(null);
+      const [selFix, setSelFix] = useState(null);
+      const [res, setRes] = useState(null);
+
+      const validate = () => {
+        const ok = selStep === 3 && selFix === 'api';
+        setRes(ok);
+        if (ok && !isCompleted) onComplete();
+      };
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded-full text-xs font-bold uppercase">Live Process Redesign Lab</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">Post-Merger Order-to-Cash Bottleneck Diagnostic</h3>
+            <p className="text-sm text-slate-300 mt-1">Tap the bottleneck step in the As-Is swimlane, then pick the highest-ROI To-Be automation.</p>
+          </div>
+          <div className="p-5 space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {steps.map((s) => (
+                <button key={s.id} onClick={() => setSelStep(s.id)} className={`p-4 rounded-xl border-2 text-left transition ${selStep === s.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200'}`}>
+                  <span className="text-[11px] font-bold uppercase text-indigo-600">{s.lane}</span>
+                  <div className="font-bold text-slate-900 text-sm mt-1">{s.id}. {s.name}</div>
+                  <div className="mt-3 flex justify-between text-xs">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold">⏱ {s.time}</span>
+                    <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">Err: {s.err}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div className="space-y-2">
+              {[
+                { id: 'hire', text: 'Hire 6 temporary clerks to copy-paste between ERPs faster.' },
+                { id: 'api', text: 'Build a CRM-to-ERP API sync with an XOR Gateway: auto-post standard contracts, route only exceptions (> $50K) to Finance.' },
+                { id: 'skip', text: 'Skip Legal clause checks to save 2 hours.' }
+              ].map((o) => (
+                <button key={o.id} onClick={() => setSelFix(o.id)} className={`w-full text-left p-3.5 rounded-xl border text-sm font-medium ${selFix === o.id ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200'}`}>{o.text}</button>
+              ))}
+            </div>
+            <button onClick={validate} disabled={!selStep || !selFix} className="px-5 py-2.5 bg-indigo-600 disabled:bg-slate-300 text-white font-semibold text-sm rounded-xl">Validate To-Be Design</button>
+            {res !== null && (
+              <div className={`p-4 rounded-xl border text-sm ${res ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+                {res ? 'Spot on! Eliminating Step 3’s manual dual-ERP copy-paste cuts cycle time from 5.5 days to under 3 hours and slashes invoice errors by 90%.' : 'Check which step takes 5.5 days with a 24% error rate, and pick the scalable API + Gateway automation.'}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function ExcelSynergySim({ onComplete, isCompleted }) {
+      const [saasSavings, setSaasSavings] = useState(650);
+      const [opsSavings, setOpsSavings] = useState(800);
+      const [crossSellRev, setCrossSellRev] = useState(2000);
+      const [grossMarginPct, setGrossMarginPct] = useState(60);
+      const [integrationCost, setIntegrationCost] = useState(1100);
+      const [evMultiple, setEvMultiple] = useState(8);
+      const [recommendation, setRecommendation] = useState('');
+      const [checked, setChecked] = useState(false);
+
+      const annualCostSynergy = saasSavings + opsSavings;
+      const annualRevEbitda = Math.round(crossSellRev * (grossMarginPct / 100));
+      const totalRunRateEbitda = annualCostSynergy + annualRevEbitda;
+      const netDealValueCreated = totalRunRateEbitda * evMultiple - integrationCost;
+      const paybackMonths = totalRunRateEbitda > 0 ? ((integrationCost / totalRunRateEbitda) * 12).toFixed(1) : 'N/A';
+
+      const handleSubmit = () => {
+        setChecked(true);
+        if (recommendation === 'approve' && !isCompleted) onComplete();
+      };
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full text-xs font-bold uppercase">Live Excel & M&A Modeling Sim</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">Investment Committee Model: ApexCorp + NovaRetail Synergies</h3>
+            <p className="text-sm text-slate-300 mt-1">Stress-test the M&A synergy sliders below, inspect the Payback Period & Net Valuation Impact, and advise the Deal Lead.</p>
+          </div>
+          <div className="p-5 space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label className="text-xs font-bold text-slate-700 block">SaaS/IT Consolidation: ${saasSavings}K/yr</label>
+                <input type="range" min="100" max="1500" step="50" value={saasSavings} onChange={(e) => setSaasSavings(Number(e.target.value))} className="w-full mt-2 accent-emerald-600" />
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label className="text-xs font-bold text-slate-700 block">Ops Overhead Savings: ${opsSavings}K/yr</label>
+                <input type="range" min="100" max="1500" step="50" value={opsSavings} onChange={(e) => setOpsSavings(Number(e.target.value))} className="w-full mt-2 accent-emerald-600" />
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label className="text-xs font-bold text-slate-700 block">Cross-Sell Revenue: ${crossSellRev}K/yr</label>
+                <input type="range" min="0" max="5000" step="250" value={crossSellRev} onChange={(e) => setCrossSellRev(Number(e.target.value))} className="w-full mt-2 accent-indigo-600" />
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label className="text-xs font-bold text-slate-700 block">Cross-Sell Gross Margin: {grossMarginPct}%</label>
+                <input type="range" min="20" max="85" step="5" value={grossMarginPct} onChange={(e) => setGrossMarginPct(Number(e.target.value))} className="w-full mt-2 accent-indigo-600" />
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label className="text-xs font-bold text-slate-700 block">One-Time Integration Cost: ${integrationCost}K</label>
+                <input type="range" min="300" max="3000" step="100" value={integrationCost} onChange={(e) => setIntegrationCost(Number(e.target.value))} className="w-full mt-2 accent-rose-600" />
+              </div>
+              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <label className="text-xs font-bold text-slate-700 block">Valuation Multiple: {evMultiple}x EBITDA</label>
+                <input type="range" min="4" max="14" step="1" value={evMultiple} onChange={(e) => setEvMultiple(Number(e.target.value))} className="w-full mt-2 accent-slate-700" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="bg-indigo-600 text-white p-4 rounded-xl">
+                <div className="text-xs uppercase opacity-80">Run-Rate EBITDA Synergy</div>
+                <div className="text-2xl font-extrabold mt-1">${(totalRunRateEbitda / 1000).toFixed(2)}M / yr</div>
+                <div className="text-[11px] opacity-80 mt-0.5">Cost: ${annualCostSynergy}K + Rev Margin: ${annualRevEbitda}K</div>
+              </div>
+              <div className="bg-emerald-600 text-white p-4 rounded-xl">
+                <div className="text-xs uppercase opacity-80">Net Value Created ({evMultiple}x)</div>
+                <div className="text-2xl font-extrabold mt-1">${(netDealValueCreated / 1000).toFixed(2)}M</div>
+                <div className="text-[11px] opacity-80 mt-0.5">After ${integrationCost}K one-time integration cost</div>
+              </div>
+              <div className="bg-slate-900 text-white p-4 rounded-xl">
+                <div className="text-xs uppercase opacity-75">Integration Payback</div>
+                <div className="text-2xl font-extrabold mt-1">{paybackMonths} Months</div>
+                <div className="text-[11px] text-emerald-300 mt-0.5">Target Hurdle: &lt; 18 Months</div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase text-slate-500">Based on the Base Case ($2.65M Run-Rate EBITDA, ~5 mo payback), what do you recommend to the Deal Committee?</div>
+              {[
+                { id: 'approve', text: 'Proceed with Integration: Prioritize high-certainty Cost Synergies ($1.45M) in Months 1-6 while validating Cross-Sell assumptions with SQL customer overlap data.' },
+                { id: 'reject', text: 'Kill the deal immediately because one-time integration costs are greater than $0.' }
+              ].map((opt) => (
+                <button key={opt.id} onClick={() => setRecommendation(opt.id)} className={`w-full text-left p-3.5 rounded-xl border text-sm font-medium ${recommendation === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200'}`}>{opt.text}</button>
+              ))}
+            </div>
+
+            <button onClick={handleSubmit} disabled={!recommendation} className="px-5 py-2.5 bg-indigo-600 disabled:bg-slate-300 text-white font-semibold text-sm rounded-xl">Submit Investment Committee Memo</button>
+            {checked && (
+              <div className={`p-4 rounded-xl border text-sm ${recommendation === 'approve' ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+                {recommendation === 'approve' ? 'Strong M&A BA judgment! Banking Cost Synergies first de-risks the deal while you use SQL & Power BI to prove out Revenue Synergies.' : 'Look at the Net Value Created (~$20M+) vs $1.1M one-time cost—a 5-month payback is an exceptional M&A business case!'}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const APEX_CLIENTS = [
+      { client_id: 1, client_name: 'GlobalTech', segment: 'Enterprise', apex_arr: 420000 },
+      { client_id: 2, client_name: 'FinEdge', segment: 'Enterprise', apex_arr: 310000 },
+      { client_id: 3, client_name: 'Acme Corp', segment: 'Mid-Market', apex_arr: 180000 },
+      { client_id: 4, client_name: 'MediCore', segment: 'Enterprise', apex_arr: 290000 }
+    ];
+    const NOVA_ORDERS = [
+      { order_id: 501, client_id: 1, region: 'Europe', revenue: 120000, status: 'Completed' },
+      { order_id: 502, client_id: 2, region: 'North America', revenue: 95000, status: 'Completed' },
+      { order_id: 503, client_id: 1, region: 'Europe', revenue: 60000, status: 'Refunded' },
+      { order_id: 504, client_id: 9, region: 'APAC', revenue: 140000, status: 'Completed' },
+      { order_id: 505, client_id: 2, region: 'Europe', revenue: 45000, status: 'Refunded' }
+    ];
+
+    function SqlWorkbenchSim({ onComplete, isCompleted }) {
+      const [query, setQuery] = useState('SELECT c.client_name, o.region, o.revenue, o.status\nFROM apex_clients c\nINNER JOIN nova_orders o ON c.client_id = o.client_id;');
+      const [output, setOutput] = useState(null);
+      const [error, setError] = useState('');
+      const [solved, setSolved] = useState(false);
+
+      const runSql = (custom) => {
+        const q = (custom ?? query).trim();
+        const lower = q.toLowerCase().replace(/\s+/g, ' ');
+        setError('');
+        try {
+          if (lower.includes('join nova_orders')) {
+            let joined = [];
+            NOVA_ORDERS.forEach((o) => {
+              const client = APEX_CLIENTS.find((c) => c.client_id === o.client_id);
+              if (client) joined.push({ client_name: client.client_name, segment: client.segment, region: o.region, nova_revenue: o.revenue, status: o.status });
+            });
+            if (lower.includes("status = 'refunded'")) joined = joined.filter((r) => r.status === 'Refunded');
+            setOutput(joined);
+            setSolved(true);
+            if (!isCompleted) onComplete();
+            return;
+          }
+          if (lower.includes('from nova_orders')) {
+            let rows = [...NOVA_ORDERS];
+            if (lower.includes("status = 'refunded'")) rows = rows.filter((r) => r.status === 'Refunded');
+            if (lower.includes('group by region')) {
+              const map = {};
+              rows.forEach((r) => {
+                if (!map[r.region]) map[r.region] = { region: r.region, total_revenue: 0, orders: 0 };
+                map[r.region].total_revenue += r.revenue;
+                map[r.region].orders += 1;
+              });
+              setOutput(Object.values(map));
+              return;
+            }
+            setOutput(rows);
+            return;
+          }
+          if (lower.includes('from apex_clients')) { setOutput(APEX_CLIENTS); return; }
+          setError('Table not recognized. Query `apex_clients`, `nova_orders`, or JOIN them together.');
+          setOutput(null);
+        } catch (e) {
+          setError('Syntax error. Tap one of the preset SQL missions below.');
+        }
+      };
+
+      const presets = [
+        { label: 'ApexCorp Clients', sql: 'SELECT * FROM apex_clients;' },
+        { label: 'NovaRetail by Region', sql: 'SELECT region, SUM(revenue) FROM nova_orders GROUP BY region;' },
+        { label: 'M&A INNER JOIN Overlap', sql: 'SELECT c.client_name, o.region, o.revenue, o.status\nFROM apex_clients c\nINNER JOIN nova_orders o ON c.client_id = o.client_id;' },
+        { label: 'Overlapping Refunds', sql: "SELECT c.client_name, o.region, o.revenue, o.status\nFROM apex_clients c\nINNER JOIN nova_orders o ON c.client_id = o.client_id\nWHERE o.status = 'Refunded';" }
+      ];
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full text-xs font-bold uppercase">Live Multi-Table SQL Workbench</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">Due Diligence Audit: Find Overlapping M&A Customers</h3>
+            <p className="text-sm text-slate-300 mt-1">Run an <code className="text-emerald-300">INNER JOIN</code> between <code className="text-indigo-300">apex_clients</code> and <code className="text-indigo-300">nova_orders</code> to uncover overlapping Enterprise clients.</p>
+          </div>
+          <div className="p-5 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {presets.map((p, i) => (
+                <button key={i} onClick={() => { setQuery(p.sql); runSql(p.sql); }} className="px-3 py-1.5 bg-slate-100 hover:bg-indigo-100 text-slate-700 rounded-lg text-xs font-semibold">⚡ {p.label}</button>
+              ))}
+            </div>
+            <div className="bg-slate-950 rounded-xl p-4 border border-slate-800">
+              <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                <span className="flex items-center gap-1.5 font-mono"><SvgIcon name="terminal" className="w-3.5 h-3.5 text-emerald-400" /> diligence_audit.sql</span>
+                <span>apex_clients, nova_orders</span>
+              </div>
+              <textarea rows={4} value={query} onChange={(e) => setQuery(e.target.value)} className="w-full bg-transparent text-emerald-300 font-mono text-xs sm:text-sm outline-none resize-none" />
+              <div className="flex justify-end mt-2">
+                <button onClick={() => runSql()} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5">
+                  <SvgIcon name="play" className="w-3.5 h-3.5" /> Execute SQL
+                </button>
+              </div>
+            </div>
+            {error && <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-lg text-sm">{error}</div>}
+            {solved && (
+              <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-xl text-sm text-emerald-900">
+                <strong>M&A Audit Insight Unlocked!</strong> <strong>GlobalTech</strong> and <strong>FinEdge</strong> buy from BOTH companies—and 100% of overlapping refunds ($105K) occurred in <strong>Europe</strong>!
+              </div>
+            )}
+            {output && output.length > 0 && (
+              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <tr>{Object.keys(output[0]).map((c) => <th key={c} className="px-3 py-2.5 font-bold">{c}</th>)}</tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {output.map((row, i) => (
+                      <tr key={i}>{Object.values(row).map((v, j) => <td key={j} className="px-3 py-2.5 font-mono text-xs text-slate-800">{String(v)}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // --- SIM 7: Self-Contained Interactive Power BI SVG Chart & Dashboard ---
+    const BI_DATASET = [
+      { quarter: 'Q1 25', region: 'North America', revenue: 4.2, ebitda: 1.1, synergy: 0.2 },
+      { quarter: 'Q2 25', region: 'North America', revenue: 4.6, ebitda: 1.3, synergy: 0.45 },
+      { quarter: 'Q3 25', region: 'North America', revenue: 5.1, ebitda: 1.5, synergy: 0.7 },
+      { quarter: 'Q4 25', region: 'North America', revenue: 5.8, ebitda: 1.8, synergy: 1.05 },
+      { quarter: 'Q1 25', region: 'Europe', revenue: 2.9, ebitda: 0.7, synergy: 0.1 },
+      { quarter: 'Q2 25', region: 'Europe', revenue: 2.7, ebitda: 0.55, synergy: 0.15 },
+      { quarter: 'Q3 25', region: 'Europe', revenue: 2.5, ebitda: 0.42, synergy: 0.18 },
+      { quarter: 'Q4 25', region: 'Europe', revenue: 2.4, ebitda: 0.35, synergy: 0.2 }
+    ];
+
+    function PowerBiDashboardSim({ onComplete, isCompleted }) {
+      const [regionFilter, setRegionFilter] = useState('All');
+      const [chartType, setChartType] = useState('bar');
+      const [selectedQ, setSelectedQ] = useState(null);
+      const [insightPick, setInsightPick] = useState('');
+      const [submitted, setSubmitted] = useState(false);
+
+      const chartData = useMemo(() => {
+        const quarters = ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25'];
+        return quarters.map((q) => {
+          const rows = BI_DATASET.filter((d) => d.quarter === q && (regionFilter === 'All' || d.region === regionFilter));
+          return {
+            quarter: q,
+            Revenue: Number(rows.reduce((s, r) => s + r.revenue, 0).toFixed(2)),
+            EBITDA: Number(rows.reduce((s, r) => s + r.ebitda, 0).toFixed(2)),
+            Synergies: Number(rows.reduce((s, r) => s + r.synergy, 0).toFixed(2))
+          };
+        });
+      }, [regionFilter]);
+
+      const totalRev = chartData.reduce((s, d) => s + d.Revenue, 0);
+      const totalEbitda = chartData.reduce((s, d) => s + d.EBITDA, 0);
+      const marginPct = totalRev > 0 ? ((totalEbitda / totalRev) * 100).toFixed(1) : '0.0';
+      const maxVal = Math.max(...chartData.map((d) => d.Revenue), 1) * 1.15;
+
+      const checkInsight = () => {
+        setSubmitted(true);
+        if (insightPick === 'europe' && !isCompleted) onComplete();
+      };
+
+      // SVG Chart Geometry
+      const W = 520, H = 220, PAD_L = 42, PAD_R = 16, PAD_T = 16, PAD_B = 30;
+      const plotW = W - PAD_L - PAD_R;
+      const plotH = H - PAD_T - PAD_B;
+      const yScale = (val) => PAD_T + plotH - (val / maxVal) * plotH;
+      const groupStep = plotW / chartData.length;
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-400/30 rounded-full text-xs font-bold uppercase">Live Power BI Canvas Lab</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">Executive Power BI Board: Post-Merger Performance</h3>
+            <p className="text-sm text-slate-300 mt-1">Use the Power BI Slicers below to slice Revenue, EBITDA, and Synergies by Region, then spot the hidden red flag for the CFO!</p>
+          </div>
+          <div className="p-5 space-y-5">
+            {/* Slicer Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-100 p-3 rounded-xl">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs font-bold uppercase text-slate-600 flex items-center gap-1 mr-1"><SvgIcon name="sliders" className="w-3.5 h-3.5" /> Region:</span>
+                {['All', 'North America', 'Europe'].map((r) => (
+                  <button key={r} onClick={() => { setRegionFilter(r); setSelectedQ(null); }} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${regionFilter === r ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-white text-slate-700'}`}>{r}</button>
+                ))}
+              </div>
+              <div className="flex gap-1.5">
+                {[{ id: 'bar', label: 'Bar' }, { id: 'line', label: 'Line' }].map((c) => (
+                  <button key={c.id} onClick={() => setChartType(c.id)} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${chartType === c.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}`}>{c.label}</button>
+                ))}
+              </div>
+            </div>
+
+            {/* DAX Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                <div className="text-[11px] font-mono text-slate-500">DAX: SUM(Fact[Revenue])</div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-1">${totalRev.toFixed(1)}M</div>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                <div className="text-[11px] font-mono text-slate-500">DAX: SUM(Fact[EBITDA])</div>
+                <div className="text-2xl font-extrabold text-indigo-700 mt-1">${totalEbitda.toFixed(1)}M</div>
+              </div>
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                <div className="text-[11px] font-mono text-slate-500">DAX: DIVIDE([EBITDA],[Rev])</div>
+                <div className="text-2xl font-extrabold text-emerald-700 mt-1">{marginPct}% Margin</div>
+              </div>
+            </div>
+
+            {/* Self-Contained Responsive SVG Chart */}
+            <div className="bg-white border border-slate-200 rounded-xl p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+                <div className="flex items-center gap-3 font-semibold">
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-indigo-600 inline-block"></span> Revenue</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> EBITDA</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Synergies</span>
+                </div>
+                {selectedQ && (
+                  <span className="px-2.5 py-0.5 bg-slate-900 text-white rounded-md font-mono text-[11px]">
+                    {selectedQ.quarter}: Rev ${selectedQ.Revenue}M | EBITDA ${selectedQ.EBITDA}M | Syn ${selectedQ.Synergies}M
+                  </span>
+                )}
+              </div>
+              <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-56 select-none">
+                {[0, 0.25, 0.5, 0.75, 1].map((t, i) => {
+                  const y = PAD_T + plotH * (1 - t);
+                  const val = (maxVal * t).toFixed(1);
+                  return (
+                    <g key={i}>
+                      <line x1={PAD_L} y1={y} x2={W - PAD_R} y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
+                      <text x={PAD_L - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b">${val}M</text>
+                    </g>
+                  );
+                })}
+                {chartType === 'bar' ? (
+                  chartData.map((d, idx) => {
+                    const gx = PAD_L + idx * groupStep + groupStep * 0.16;
+                    const bw = (groupStep * 0.68) / 3;
+                    return (
+                      <g key={d.quarter} onClick={() => setSelectedQ(d)} className="cursor-pointer">
+                        <rect x={gx} y={yScale(d.Revenue)} width={bw - 2} height={Math.max(2, PAD_T + plotH - yScale(d.Revenue))} fill="#4f46e5" rx="3" />
+                        <rect x={gx + bw} y={yScale(d.EBITDA)} width={bw - 2} height={Math.max(2, PAD_T + plotH - yScale(d.EBITDA))} fill="#10b981" rx="3" />
+                        <rect x={gx + bw * 2} y={yScale(d.Synergies)} width={bw - 2} height={Math.max(2, PAD_T + plotH - yScale(d.Synergies))} fill="#f59e0b" rx="3" />
+                        <text x={PAD_L + idx * groupStep + groupStep / 2} y={H - 8} textAnchor="middle" fontSize="11" fontWeight="600" fill="#334155">{d.quarter}</text>
+                      </g>
+                    );
+                  })
+                ) : (
+                  <g>
+                    {[
+                      { key: 'Revenue', color: '#4f46e5' },
+                      { key: 'EBITDA', color: '#10b981' },
+                      { key: 'Synergies', color: '#f59e0b' }
+                    ].map((series) => {
+                      const pts = chartData.map((d, idx) => `${PAD_L + idx * groupStep + groupStep / 2},${yScale(d[series.key])}`).join(' ');
+                      return (
+                        <g key={series.key}>
+                          <polyline fill="none" stroke={series.color} strokeWidth="3" points={pts} />
+                          {chartData.map((d, idx) => (
+                            <circle key={d.quarter} cx={PAD_L + idx * groupStep + groupStep / 2} cy={yScale(d[series.key])} r="5" fill={series.color} className="cursor-pointer" onClick={() => setSelectedQ(d)} />
+                          ))}
+                        </g>
+                      );
+                    })}
+                    {chartData.map((d, idx) => (
+                      <text key={d.quarter} x={PAD_L + idx * groupStep + groupStep / 2} y={H - 8} textAnchor="middle" fontSize="11" fontWeight="600" fill="#334155">{d.quarter}</text>
+                    ))}
+                  </g>
+                )}
+              </svg>
+              <div className="text-[11px] text-slate-400 text-center">Tap any quarter bar or point to inspect exact values</div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase text-slate-500">Filter by North America vs. Europe above. What hidden insight must you present to the CFO?</div>
+              {[
+                { id: 'allgood', text: 'Consolidated revenue is growing steadily, so both regions are performing equally well.' },
+                { id: 'europe', text: 'North America’s strong growth (+38%) is masking a severe collapse in Europe, where EBITDA dropped 50% ($0.7M → $0.35M) and synergies stalled.' }
+              ].map((opt) => (
+                <button key={opt.id} onClick={() => setInsightPick(opt.id)} className={`w-full text-left p-3.5 rounded-xl border text-sm font-medium ${insightPick === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200'}`}>{opt.text}</button>
+              ))}
+            </div>
+            <button onClick={checkInsight} disabled={!insightPick} className="px-5 py-2.5 bg-indigo-600 disabled:bg-slate-300 text-white font-semibold text-sm rounded-xl">Present Dashboard Insight</button>
+            {submitted && (
+              <div className={`p-4 rounded-xl border text-sm ${insightPick === 'europe' ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+                {insightPick === 'europe' ? 'Executive-grade BI storytelling! Aggregates hide regional decay—slicing by Europe immediately exposes the EBITDA erosion so leadership can intervene.' : 'Tap the "Europe" slicer button above and watch the EBITDA trend from Q1 to Q4!'}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function UatLaunchSim({ onComplete, isCompleted }) {
+      const defects = [
+        { id: 'BUG-101', title: 'Consolidated FX API returns 0.00 for EUR-to-USD revenue rollup', expected: 'Blocker' },
+        { id: 'BUG-102', title: 'Footer copyright displays 2025 instead of 2026', expected: 'Minor' },
+        { id: 'BUG-103', title: 'CFO role cannot export SOX audit trail PDF (HTTP 500 error)', expected: 'Blocker' }
+      ];
+      const [ratings, setRatings] = useState({});
+      const [decision, setDecision] = useState('');
+      const [fb, setFb] = useState(null);
+
+      const evaluate = () => {
+        const ok = defects.every((d) => ratings[d.id] === d.expected) && decision === 'no-go';
+        setFb(ok);
+        if (ok && !isCompleted) onComplete();
+      };
+
+      return (
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-slate-900 text-white p-5">
+            <div className="flex items-center justify-between">
+              <span className="px-2.5 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 rounded-full text-xs font-bold uppercase">Live Go-Live Steering Sim</span>
+              {isCompleted && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400"><SvgIcon name="checkCircle" className="w-4 h-4" /> Completed</span>}
+            </div>
+            <h3 className="text-lg font-bold mt-2">Day-1 Integration UAT Triage & Go/No-Go</h3>
+            <p className="text-sm text-slate-300 mt-1">Classify each defect as Blocker or Minor, then issue your official launch recommendation.</p>
+          </div>
+          <div className="p-5 space-y-5">
+            <div className="space-y-3">
+              {defects.map((d) => (
+                <div key={d.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-mono font-bold text-rose-600">{d.id}</span>
+                    <div className="text-sm font-semibold text-slate-900">{d.title}</div>
+                  </div>
+                  <div className="flex gap-2 shrink-0">
+                    {['Blocker', 'Minor'].map((sev) => (
+                      <button key={sev} onClick={() => setRatings((p) => ({ ...p, [d.id]: sev }))} className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border ${ratings[d.id] === sev ? (sev === 'Blocker' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-500 text-white border-amber-500') : 'bg-white text-slate-700 border-slate-300'}`}>{sev}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onClick={() => setDecision('go')} className={`p-3.5 rounded-xl border-2 text-left ${decision === 'go' ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200'}`}>
+                <div className="font-bold text-emerald-800">GO — Launch Tomorrow</div>
+                <div className="text-xs text-slate-600">Ship with all defects and patch next month.</div>
+              </button>
+              <button onClick={() => setDecision('no-go')} className={`p-3.5 rounded-xl border-2 text-left ${decision === 'no-go' ? 'border-rose-600 bg-rose-50' : 'border-slate-200'}`}>
+                <div className="font-bold text-rose-800">NO-GO — Hold Launch</div>
+                <div className="text-xs text-slate-600">Fix & re-test Blockers first; defer Minor footer fix to v1.1.</div>
+              </button>
+            </div>
+            <button onClick={evaluate} disabled={Object.keys(ratings).length < 3 || !decision} className="px-5 py-2.5 bg-indigo-600 disabled:bg-slate-300 text-white font-semibold text-sm rounded-xl">Present Executive Sign-Off</button>
+            {fb !== null && (
+              <div className={`p-4 rounded-xl border text-sm ${fb ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+                {fb ? 'Approved! You protected financial reporting accuracy (BUG-101) and SOX compliance (BUG-103) while keeping perspective on the cosmetic footer.' : 'FX revenue failures and broken SOX audit exports are Severity-1 Blockers requiring a NO-GO.'}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 4. END-TO-END M&A CAPSTONE PROJECT ("PROJECT PHOENIX")
+    // =========================================================================
+    function MaCapstoneProject({ completedStages, onCompleteStage }) {
+      const stages = [
+        { id: 1, phase: 'Phase 1: Commercial & Data Due Diligence', skills: 'Excel + SQL', brief: 'ApexCorp is bidding $45M to acquire NovaRetail. NovaRetail’s management claims "Zero Customer Concentration Risk." Your SQL audit reveals their top 2 customers (GlobalTech & FinEdge) already account for 42% of revenue AND are existing ApexCorp clients.', question: 'What is the highest-impact BA recommendation for the M&A Deal Team?', options: [{ id: 'a', text: 'Ignore the overlap because total combined revenue looks bigger.', ok: false }, { id: 'b', text: 'Flag the 42% customer overlap in the Diligence Report, model a 10% revenue-dis-synergy downside case in Excel, and request contract-retention warranties before signing.', ok: true }, { id: 'c', text: 'Immediately fire the sales team at NovaRetail.', ok: false }], takeaway: 'In M&A, validating management claims with raw SQL data protects the buyer from overpaying.' },
+        { id: 2, phase: 'Phase 2: Synergy Blueprint & Process Harmonization', skills: 'BPMN + Stakeholder Alignment', brief: 'The deal is signed! You must deliver $1.45M in Year-1 Cost Synergies. NovaRetail’s Finance VP refuses to abandon their legacy billing tool because of custom European VAT rules.', question: 'How do you resolve the conflict and lock the To-Be Operating Model?', options: [{ id: 'a', text: 'Run a joint BPMN Gap Analysis workshop to capture their exact EU VAT rules as Must-Have requirements in ApexCorp’s SAP ERP before retiring the legacy tool.', ok: true }, { id: 'b', text: 'Keep both ERPs running forever and give up on the $1.45M synergy target.', ok: false }, { id: 'c', text: 'Turn off their billing tool on Friday without telling them.', ok: false }], takeaway: 'Successful Post-Merger Integration combines empathy (capturing local compliance rules) with disciplined process consolidation.' },
+        { id: 3, phase: 'Phase 3: Systems Integration & Power BI Executive Tracking', skills: 'APIs + Power BI DAX', brief: 'The CFO wants a live Power BI Synergy Tracker refreshed weekly. Engineers ask how NovaRetail’s CRM deals will flow into ApexCorp’s Data Warehouse.', question: 'Which technical architecture spec should you author as the Lead BA?', options: [{ id: 'a', text: 'Ask analysts to manually email 15 CSV files every Sunday night.', ok: false }, { id: 'b', text: 'Define a REST API field-mapping spec (mapping Master Customer ID + Currency) feeding a Power BI Star Schema with DAX measures for Actual vs. Target Synergies.', ok: true }, { id: 'c', text: 'Install Tableau on one laptop and take screenshots for PowerPoint.', ok: false }], takeaway: 'Combining API field mapping with a clean Power BI Star Schema eliminates manual reporting lag.' },
+        { id: 4, phase: 'Phase 4: Day-1 UAT & Executive Go-Live', skills: 'UAT + Risk Governance', brief: '48 hours before Day-1 Cutover, UAT passes 98% of test scripts, including payroll, consolidated GL, and invoicing. One Minor defect remains: a legacy report header still shows NovaRetail’s old blue logo.', question: 'What is your official Day-1 Steering Committee recommendation?', options: [{ id: 'a', text: 'NO-GO — delay the $45M merger cutover by 3 weeks to fix the logo color.', ok: false }, { id: 'b', text: 'CONDITIONAL GO — Launch Day-1 on schedule since all financial & compliance Blockers passed; schedule the cosmetic logo fix for the Day-5 patch.', ok: true }, { id: 'c', text: 'Cancel the Power BI dashboard completely.', ok: false }], takeaway: 'Great BAs balance rigor with commercial pragmatism—never delay a strategic Go-Live over a cosmetic defect.' }
+      ];
+      const [picks, setPicks] = useState({});
+      const [feedback, setFeedback] = useState({});
+      const doneCount = Object.values(completedStages).filter(Boolean).length;
+
+      const handleCheck = (stage) => {
+        const chosen = stage.options.find((o) => o.id === picks[stage.id]);
+        if (!chosen) return;
+        setFeedback((prev) => ({ ...prev, [stage.id]: chosen.ok }));
+        if (chosen.ok) onCompleteStage(stage.id);
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase inline-flex items-center gap-1.5">
+                <SvgIcon name="building" className="w-3.5 h-3.5" /> End-to-End M&A Capstone Project
+              </span>
+              <span className="text-sm font-bold text-emerald-400">{doneCount}/4 Deal Phases Completed</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold mt-3">Project Phoenix: ApexCorp Acquires NovaRetail ($45M Deal)</h1>
+            <p className="text-slate-300 text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">
+              Put your entire Finance + Full-Stack BA toolkit to the test in one continuous M&A deal—from Pre-Deal SQL/Excel Due Diligence through Process Harmonization, API/Power BI Integration, and Day-1 Go-Live Sign-Off.
+            </p>
+          </div>
+          <div className="space-y-5">
+            {stages.map((st) => {
+              const isDone = Boolean(completedStages[st.id]);
+              const res = feedback[st.id];
+              return (
+                <div key={st.id} className={`bg-white rounded-2xl border p-5 sm:p-6 shadow-sm ${isDone ? 'border-emerald-300' : 'border-slate-200'}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">{st.skills}</span>
+                      <h2 className="font-extrabold text-slate-900 text-base sm:text-lg">{st.phase}</h2>
+                    </div>
+                    {isDone && <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full"><SvgIcon name="checkCircle" className="w-3.5 h-3.5" /> Cleared</span>}
+                  </div>
+                  <p className="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 mt-2">{st.brief}</p>
+                  <div className="font-bold text-slate-900 text-sm mt-4 mb-2.5">{st.question}</div>
+                  <div className="space-y-2">
+                    {st.options.map((opt) => (
+                      <button key={opt.id} onClick={() => setPicks((p) => ({ ...p, [st.id]: opt.id }))} className={`w-full text-left p-3.5 rounded-xl border text-sm transition ${picks[st.id] === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold' : 'border-slate-200 text-slate-800'}`}>{opt.text}</button>
+                    ))}
+                  </div>
+                  <div className="mt-4">
+                    <button onClick={() => handleCheck(st)} disabled={!picks[st.id]} className="px-5 py-2 bg-indigo-600 disabled:bg-slate-300 text-white font-bold text-xs sm:text-sm rounded-xl">Lock Deal Decision</button>
+                  </div>
+                  {res !== undefined && (
+                    <div className={`mt-4 p-4 rounded-xl border text-sm ${res ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`}>
+                      <strong>{res ? 'Deal Advisory Standard!' : 'Reconsider the Commercial Risk:'}</strong> {st.takeaway}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 5. MODULE QUIZ ENGINE
+    // =========================================================================
+    function ModuleQuiz({ moduleData, onPass, bestScore }) {
+      const [selected, setSelected] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+
+      useEffect(() => { setSelected({}); setSubmitted(false); }, [moduleData.id]);
+
+      const total = moduleData.quiz.length;
+      const correctCount = moduleData.quiz.reduce((acc, q, idx) => (selected[idx] === q.answer ? acc + 1 : acc), 0);
+      const pct = Math.round((correctCount / total) * 100);
+      const passed = pct >= 66;
+
+      const handleSubmit = () => { setSubmitted(true); if (pct >= 66) onPass(pct); };
+
+      return (
+        <div className="space-y-5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">Module {moduleData.id} Knowledge Check</h3>
+              <p className="text-sm text-slate-600">Score at least 67% to pass and earn +150 XP.</p>
+            </div>
+            {bestScore !== undefined && (
+              <div className="px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-center">
+                <SvgIcon name="award" className="w-4 h-4" /> Best Score: {bestScore}%
+              </div>
+            )}
+          </div>
+          {moduleData.quiz.map((q, qIdx) => {
+            const userChoice = selected[qIdx];
+            return (
+              <div key={qIdx} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div className="text-xs font-bold uppercase text-indigo-600 mb-1">Question {qIdx + 1} of {total}</div>
+                <div className="font-bold text-slate-900 text-base mb-3.5">{q.q}</div>
+                <div className="space-y-2">
+                  {q.options.map((opt, oIdx) => {
+                    const isPicked = userChoice === oIdx;
+                    const isRight = oIdx === q.answer;
+                    let style = 'border-slate-200 bg-white text-slate-800';
+                    if (!submitted && isPicked) style = 'border-indigo-600 bg-indigo-50 text-indigo-900 font-semibold';
+                    else if (submitted) {
+                      if (isRight) style = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                      else if (isPicked && !isRight) style = 'border-rose-400 bg-rose-50 text-rose-900';
+                    }
+                    return (
+                      <button key={oIdx} disabled={submitted} onClick={() => setSelected((p) => ({ ...p, [qIdx]: oIdx }))} className={`w-full text-left p-3.5 rounded-xl border text-sm transition flex items-center justify-between gap-2 ${style}`}>
+                        <span>{opt}</span>
+                        {submitted && isRight && <SvgIcon name="checkCircle" className="w-4 h-4 text-emerald-600 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                {submitted && <div className="mt-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700"><strong className="text-slate-900">Why:</strong> {q.explanation}</div>}
+              </div>
+            );
+          })}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5">
+            {!submitted ? (
+              <button onClick={handleSubmit} disabled={Object.keys(selected).length < total} className="px-6 py-2.5 bg-indigo-600 disabled:bg-slate-300 text-white font-bold text-sm rounded-xl">Submit Answers ({Object.keys(selected).length}/{total})</button>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className={`text-lg font-extrabold ${passed ? 'text-emerald-700' : 'text-rose-700'}`}>Score: {pct}% ({correctCount}/{total}) — {passed ? 'Passed!' : 'Try Again'}</div>
+                  <p className="text-sm text-slate-600">{passed ? 'Ready for the Live Work Simulation!' : 'Review the explanations above and retake.'}</p>
+                </div>
+                <button onClick={() => { setSelected({}); setSubmitted(false); }} className="px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 self-start sm:self-center">
+                  <SvgIcon name="reset" className="w-4 h-4" /> Retake
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 6. MAIN APPLICATION SHELL
+    // =========================================================================
+    function App() {
+      const [activeView, setActiveView] = useState('roadmap');
+      const [activeModuleId, setActiveModuleId] = useState(1);
+      const [moduleTab, setModuleTab] = useState('lesson');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      const [progress, setProgress] = useState(() => {
+        try {
+          const saved = localStorage.getItem('ba_mastery_finance_ma_v2');
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return { quizScores: {}, simsCompleted: {}, capstoneStages: {} };
+      });
+
+      useEffect(() => {
+        try { localStorage.setItem('ba_mastery_finance_ma_v2', JSON.stringify(progress)); } catch (e) {}
+      }, [progress]);
+
+      const stats = useMemo(() => {
+        const quizzesPassed = Object.values(progress.quizScores).filter((s) => s >= 66).length;
+        const simsDone = Object.values(progress.simsCompleted).filter(Boolean).length;
+        const capDone = Object.values(progress.capstoneStages || {}).filter(Boolean).length;
+        const totalTasks = MODULES.length * 2 + 4;
+        const overallPct = Math.round(((quizzesPassed + simsDone + capDone) / totalTasks) * 100);
+        const xp = quizzesPassed * 150 + simsDone * 250 + capDone * 300;
+        let rank = 'Finance -> BA Starter';
+        if (xp >= 3200) rank = 'M&A Business Analyst Pro';
+        else if (xp >= 2000) rank = 'Full-Stack Hybrid BA';
+        else if (xp >= 900) rank = 'Junior Business Analyst';
+        return { quizzesPassed, simsDone, capDone, overallPct, xp, rank };
+      }, [progress]);
+
+      const currentModule = MODULES.find((m) => m.id === activeModuleId) || MODULES[0];
+
+      const openModule = (id, tab = 'lesson') => {
+        setActiveModuleId(id);
+        setModuleTab(tab);
+        setActiveView('module');
+        setMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const renderLessonWidget = (id) => {
+        switch (id) {
+          case 1: return <RoleMatcherWidget />;
+          case 2: return <PowerInterestWidget />;
+          case 3: return <FrNfrSorterWidget />;
+          case 4: return <FiveWhysWidget />;
+          case 5: return <ExcelFormulaWidget />;
+          case 6: return <SqlJoinVisualizerWidget />;
+          case 7: return <PowerBiVsTableauWidget />;
+          case 8: return <ApiPayloadWidget />;
+          default: return null;
+        }
+      };
+
+      const renderSimulation = (id) => {
+        const done = Boolean(progress.simsCompleted[id]);
+        const completeFn = () => setProgress((p) => ({ ...p, simsCompleted: { ...p.simsCompleted, [id]: true } }));
+        switch (id) {
+          case 1: return <StakeholderInterviewSim mode={1} isCompleted={done} onComplete={completeFn} />;
+          case 2: return <StakeholderInterviewSim mode={2} isCompleted={done} onComplete={completeFn} />;
+          case 3: return <UserStoryBuilderSim isCompleted={done} onComplete={completeFn} />;
+          case 4: return <ProcessBottleneckSim isCompleted={done} onComplete={completeFn} />;
+          case 5: return <ExcelSynergySim isCompleted={done} onComplete={completeFn} />;
+          case 6: return <SqlWorkbenchSim isCompleted={done} onComplete={completeFn} />;
+          case 7: return <PowerBiDashboardSim isCompleted={done} onComplete={completeFn} />;
+          case 8: return <UatLaunchSim isCompleted={done} onComplete={completeFn} />;
+          default: return null;
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row">
+          {/* Mobile Header */}
+          <header className="lg:hidden bg-slate-950 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-sm">BA</div>
+              <div>
+                <div className="font-extrabold text-sm leading-tight">BA Mastery • M&A Track</div>
+                <div className="text-[11px] text-indigo-300">{stats.rank} • {stats.xp} XP</div>
+              </div>
+            </div>
+            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-lg bg-slate-800 text-slate-200" aria-label="Toggle Menu">
+              <SvgIcon name={mobileMenuOpen ? 'x' : 'menu'} className="w-5 h-5" />
+            </button>
+          </header>
+
+          {/* Sidebar */}
+          <aside className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block lg:w-72 bg-slate-950 text-slate-200 shrink-0 lg:min-h-screen lg:sticky lg:top-0 lg:h-screen overflow-y-auto border-r border-slate-800 z-20`}>
+            <div className="p-5 border-b border-slate-800 hidden lg:flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shadow-md">BA</div>
+              <div>
+                <div className="font-extrabold text-white text-base leading-tight">BA Mastery</div>
+                <div className="text-xs text-amber-300 font-semibold">Finance → BA → M&A</div>
+              </div>
+            </div>
+
+            <div className="p-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+                  <span className="text-indigo-300 flex items-center gap-1 truncate"><SvgIcon name="trophy" className="w-3.5 h-3.5 shrink-0" /> {stats.rank}</span>
+                  <span className="text-emerald-400 shrink-0">{stats.xp} XP</span>
+                </div>
+                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-indigo-500 via-amber-400 to-emerald-400 transition-all duration-500" style={{ width: `${stats.overallPct}%` }} />
+                </div>
+                <div className="flex justify-between text-[11px] text-slate-400 mt-2">
+                  <span>{stats.quizzesPassed}/8 Tests</span>
+                  <span>{stats.simsDone}/8 Sims</span>
+                  <span>{stats.capDone}/4 M&A</span>
+                </div>
+              </div>
+            </div>
+
+            <nav className="px-3 space-y-1">
+              {[
+                { id: 'roadmap', label: 'Course Blueprint', icon: 'compass' },
+                { id: 'skills', label: 'Full Tech & Soft Skills', icon: 'cpu' },
+                { id: 'simulations', label: '8 Live Work Labs', icon: 'briefcase' },
+                { id: 'capstone', label: 'M&A Deal Capstone', icon: 'building' }
+              ].map((item) => (
+                <button key={item.id} onClick={() => { setActiveView(item.id); setMobileMenuOpen(false); }} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${activeView === item.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-900 hover:text-white'}`}>
+                  <SvgIcon name={item.icon} className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="px-3 mt-6 pb-6">
+              <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">8-Module Curriculum</div>
+              <div className="space-y-1">
+                {MODULES.map((m) => {
+                  const isCurr = activeView === 'module' && activeModuleId === m.id;
+                  const complete = (progress.quizScores[m.id] || 0) >= 66 && Boolean(progress.simsCompleted[m.id]);
+                  return (
+                    <button key={m.id} onClick={() => openModule(m.id, 'lesson')} className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition text-left ${isCurr ? 'bg-slate-800 text-white border border-slate-700' : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'}`}>
+                      <span className="truncate">{m.id}. {m.shortTitle}</span>
+                      {complete ? <SvgIcon name="checkCircle" className="w-4 h-4 text-emerald-400 shrink-0" /> : <SvgIcon name="chevronRight" className="w-3.5 h-3.5 opacity-50 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Content */}
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+            {activeView === 'roadmap' && (
+              <div className="space-y-8">
+                <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold uppercase tracking-wider mb-4">
+                    <SvgIcon name="sparkles" className="w-3.5 h-3.5" /> Tailored Track: 0 → Full-Stack BA → M&A
+                  </div>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">Your Complete Finance-to-Business Analyst & M&A Academy</h1>
+                  <p className="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed max-w-3xl">
+                    Built for a career shift from Finance starting at 0. Master every <strong>Technical Skill</strong> (Excel Modeling, Multi-Table SQL, Power BI + Tableau Overview, BPMN, REST APIs, Jira) and <strong>Soft Skill</strong> through 8 bite-sized interactive modules, 8 live work simulations, and a full end-to-end <strong>$45M M&A Capstone Project</strong>.
+                  </p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <button onClick={() => openModule(1, 'lesson')} className="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-xl inline-flex items-center gap-2 shadow-md">
+                      <SvgIcon name="play" className="w-4 h-4" /> Start Module 1
+                    </button>
+                    <button onClick={() => setActiveView('capstone')} className="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-xl inline-flex items-center gap-2">
+                      <SvgIcon name="building" className="w-4 h-4" /> M&A Capstone
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+                    <div>
+                      <h2 className="text-xl font-extrabold text-slate-900">Complete 8-Module Course Structure</h2>
+                      <p className="text-sm text-slate-600">Bite-sized 15–20 min modules • Hands-on Tech Labs • Graded Tests • Live Simulations</p>
+                    </div>
+                    <div className="text-sm font-bold text-indigo-600">{stats.overallPct}% Overall Mastery</div>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    {MODULES.map((mod) => {
+                      const qPass = (progress.quizScores[mod.id] || 0) >= 66;
+                      const sDone = Boolean(progress.simsCompleted[mod.id]);
+                      const full = qPass && sDone;
+                      return (
+                        <div key={mod.id} className={`bg-white rounded-2xl border p-5 transition flex flex-col justify-between ${full ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'}`}>
+                          <div>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${full ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-50 text-indigo-600'}`}>
+                                  <SvgIcon name={mod.icon} className="w-5 h-5" />
+                                </div>
+                                <div>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="text-xs font-bold uppercase text-indigo-600">Mod {mod.id}</span>
+                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold">{mod.track}</span>
+                                    <span className="text-xs text-slate-500 flex items-center gap-1"><SvgIcon name="clock" className="w-3 h-3" /> {mod.duration}</span>
+                                  </div>
+                                  <h3 className="font-bold text-slate-900 text-base mt-0.5">{mod.title}</h3>
+                                </div>
+                              </div>
+                              {full && <SvgIcon name="checkCircle" className="w-6 h-6 text-emerald-600 shrink-0" />}
+                            </div>
+                            <p className="text-sm text-slate-600 mt-3 leading-relaxed">{mod.summary}</p>
+                            <div className="flex flex-wrap gap-1.5 mt-3">
+                              {mod.skillsCovered.map((s) => <span key={s} className="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-medium">{s}</span>)}
+                            </div>
+                          </div>
+                          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-3 text-xs font-semibold">
+                              <span className={qPass ? 'text-emerald-600' : 'text-slate-400'}>{qPass ? '✓ Test' : '○ Test'}</span>
+                              <span className={sDone ? 'text-emerald-600' : 'text-slate-400'}>{sDone ? '✓ Live Sim' : '○ Live Sim'}</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => openModule(mod.id, 'lesson')} className="px-3.5 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg inline-flex items-center gap-1">Learn <SvgIcon name="chevronRight" className="w-3.5 h-3.5" /></button>
+                              <button onClick={() => openModule(mod.id, 'sim')} className="px-3.5 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg">Live Sim</button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeView === 'skills' && (
+              <div className="space-y-8">
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Full-Stack BA & M&A Skill Matrix</h1>
+                  <p className="text-slate-600 mt-1 text-sm sm:text-base">Every technical and soft skill you need to transition from Finance into Business Analysis and M&A deal support.</p>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-4"><SvgIcon name="cpu" className="w-5 h-5 text-indigo-600" /><h2 className="text-xl font-bold">Technical & Analytical Skills (All Taught Hands-On)</h2></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {SKILLS_CATALOG.technical.map((sk) => (
+                      <div key={sk.name} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <h3 className="font-bold text-slate-900">{sk.name}</h3>
+                          <span className="px-2.5 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold shrink-0">{sk.level}</span>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed">{sk.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-4"><SvgIcon name="heart" className="w-5 h-5 text-emerald-600" /><h2 className="text-xl font-bold">Soft Skills & Commercial Leadership</h2></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {SKILLS_CATALOG.soft.map((sk) => (
+                      <div key={sk.name} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <h3 className="font-bold text-slate-900">{sk.name}</h3>
+                          <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold shrink-0">{sk.level}</span>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed">{sk.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-4"><SvgIcon name="wrench" className="w-5 h-5 text-amber-600" /><h2 className="text-xl font-bold">Toolset & Finance → M&A Career Trajectory</h2></div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {SKILLS_CATALOG.tools.map((g) => (
+                      <div key={g.category} className="bg-slate-900 text-white rounded-2xl p-5">
+                        <h3 className="font-bold text-amber-300 text-xs uppercase tracking-wider mb-3">{g.category}</h3>
+                        <ul className="space-y-2">{g.items.map((i) => <li key={i} className="text-sm text-slate-200 flex items-center gap-2"><SvgIcon name="check" className="w-4 h-4 text-emerald-400 shrink-0" /> {i}</li>)}</ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeView === 'simulations' && (
+              <div className="space-y-6">
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">8 Live Workplace Simulations</h1>
+                  <p className="text-slate-600 mt-1 text-sm sm:text-base">Jump directly into any hands-on lab: Excel Synergy Modeling, Multi-Table SQL, Power BI Dashboards, Stakeholder Roleplays, Jira Stories, and UAT.</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {MODULES.map((m) => {
+                    const done = Boolean(progress.simsCompleted[m.id]);
+                    return (
+                      <div key={m.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center"><SvgIcon name={m.icon} className="w-5 h-5" /></div>
+                            {done ? <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold inline-flex items-center gap-1"><SvgIcon name="checkCircle" className="w-3.5 h-3.5" /> Completed</span> : <span className="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold">+250 XP</span>}
+                          </div>
+                          <div className="text-xs font-bold uppercase text-slate-400">Module {m.id} • {m.track}</div>
+                          <h3 className="font-bold text-slate-900 text-lg mt-0.5">{m.title}</h3>
+                          <p className="text-sm text-slate-600 mt-1.5">{m.summary}</p>
+                        </div>
+                        <button onClick={() => openModule(m.id, 'sim')} className="mt-5 w-full py-2.5 bg-indigo-600 text-white font-bold text-sm rounded-xl inline-flex items-center justify-center gap-2"><SvgIcon name="play" className="w-4 h-4" /> Launch Lab</button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {activeView === 'capstone' && (
+              <MaCapstoneProject
+                completedStages={progress.capstoneStages || {}}
+                onCompleteStage={(stageId) => setProgress((p) => ({ ...p, capstoneStages: { ...(p.capstoneStages || {}), [stageId]: true } }))}
+              />
+            )}
+
+            {activeView === 'module' && (
+              <div className="space-y-6">
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                  <button onClick={() => setActiveView('roadmap')} className="text-xs font-bold text-indigo-600 mb-3 inline-flex items-center gap-1">← Back to Course Blueprint</button>
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                      <SvgIcon name={currentModule.icon} className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">Module {currentModule.id} of {MODULES.length} • {currentModule.track}</div>
+                      <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">{currentModule.title}</h1>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 mt-6 bg-slate-100 p-1.5 rounded-xl">
+                    <button onClick={() => setModuleTab('lesson')} className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${moduleTab === 'lesson' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}><SvgIcon name="book" className="w-4 h-4" /> 1. Lesson</button>
+                    <button onClick={() => setModuleTab('quiz')} className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${moduleTab === 'quiz' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}><SvgIcon name="target" className="w-4 h-4" /> 2. Test {(progress.quizScores[currentModule.id] || 0) >= 66 && '✓'}</button>
+                    <button onClick={() => setModuleTab('sim')} className={`py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${moduleTab === 'sim' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}><SvgIcon name="briefcase" className="w-4 h-4" /> 3. Sim {progress.simsCompleted[currentModule.id] && '✓'}</button>
+                  </div>
+                </div>
+
+                {moduleTab === 'lesson' && (
+                  <div className="space-y-4">
+                    {currentModule.lessons.map((l, idx) => (
+                      <div key={idx} className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                        <div className="text-xs font-bold uppercase text-indigo-600 mb-1">Concept {idx + 1}</div>
+                        <h2 className="text-lg font-bold text-slate-900">{l.title}</h2>
+                        <p className="text-slate-700 text-sm sm:text-base mt-2.5 leading-relaxed">{l.content}</p>
+                        <div className="mt-4 p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5">
+                          <SvgIcon name="bulb" className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                          <div className="text-sm text-amber-950"><strong>BA + M&A Rule:</strong> {l.keyTakeaway}</div>
+                        </div>
+                      </div>
+                    ))}
+                    {renderLessonWidget(currentModule.id)}
+                    <div className="flex justify-end pt-2">
+                      <button onClick={() => { setModuleTab('quiz'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="px-6 py-3 bg-indigo-600 text-white font-bold text-sm rounded-xl inline-flex items-center gap-2 shadow-sm">Take Module Test <SvgIcon name="arrowRight" className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                )}
+
+                {moduleTab === 'quiz' && (
+                  <div className="space-y-5">
+                    <ModuleQuiz
+                      moduleData={currentModule}
+                      bestScore={progress.quizScores[currentModule.id]}
+                      onPass={(pct) => setProgress((p) => ({ ...p, quizScores: { ...p.quizScores, [currentModule.id]: Math.max(p.quizScores[currentModule.id] || 0, pct) } }))}
+                    />
+                    <div className="flex justify-end">
+                      <button onClick={() => { setModuleTab('sim'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="px-6 py-3 bg-slate-900 text-white font-bold text-sm rounded-xl inline-flex items-center gap-2">Launch Live Simulation <SvgIcon name="arrowRight" className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                )}
+
+                {moduleTab === 'sim' && (
+                  <div className="space-y-5">
+                    {renderSimulation(currentModule.id)}
+                    <div className="flex justify-end">
+                      {currentModule.id < MODULES.length ? (
+                        <button onClick={() => openModule(currentModule.id + 1, 'lesson')} className="px-6 py-3 bg-emerald-600 text-white font-bold text-sm rounded-xl inline-flex items-center gap-2 shadow-sm">Next: Module {currentModule.id + 1} <SvgIcon name="arrowRight" className="w-4 h-4" /></button>
+                      ) : (
+                        <button onClick={() => setActiveView('capstone')} className="px-6 py-3 bg-amber-500 text-slate-950 font-bold text-sm rounded-xl inline-flex items-center gap-2 shadow-sm">Launch Final M&A Capstone <SvgIcon name="building" className="w-4 h-4" /></button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+```
